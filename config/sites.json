@@ -22,6 +22,31 @@
     {
       "code": "S-04",
       "probes": [{ "id": "s04-a", "label": "A" }]
+    },
+    {
+      "code": "S-05",
+      "probes": [
+        { "id": "s05-a", "label": "A" },
+        { "id": "s05-b", "label": "B" },
+        { "id": "s05-c", "label": "C" },
+        { "id": "s05-d", "label": "D" },
+        { "id": "s05-e", "label": "E" },
+        { "id": "s05-f", "label": "F" },
+        { "id": "s05-g", "label": "G" },
+        { "id": "s05-h", "label": "H" },
+        { "id": "s05-i", "label": "I" },
+        { "id": "s05-j", "label": "J" },
+        { "id": "s05-k", "label": "K" },
+        { "id": "s05-l", "label": "L" },
+        { "id": "s05-m", "label": "M" },
+        { "id": "s05-n", "label": "N" },
+        { "id": "s05-o", "label": "O" },
+        { "id": "s05-p", "label": "P" },
+        { "id": "s05-q", "label": "Q" },
+        { "id": "s05-r", "label": "R" },
+        { "id": "s05-s", "label": "S" },
+        { "id": "s05-t", "label": "T" }
+      ]
     }
   ]
 }

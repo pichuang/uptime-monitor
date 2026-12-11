@@ -137,10 +137,11 @@ test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without
     certificates = 0;
     assert.equal(await run({ ...options, targets }).result, 0);
     const { groups } = await readSnapshot(outPath);
-    assert.deepEqual(groups.map(({ code }) => code), ['S-01', 'S-02', 'S-03', 'S-04']);
+    assert.deepEqual(groups.map(({ code }) => code), ['S-01', 'S-02', 'S-03', 'S-04', 'S-05']);
     const probes = groups.flatMap(({ probes }) => probes);
     assert.deepEqual(probes.map(({ id, label }) => `${id}:${label}`),
-      ['s01-a:A', 's01-b:B', 's01-c:C', 's02-a:A', 's02-b:B', 's03-a:A', 's04-a:A']);
+      ['s01-a:A', 's01-b:B', 's01-c:C', 's02-a:A', 's02-b:B', 's03-a:A', 's04-a:A',
+       's05-a:A', 's05-b:B', 's05-c:C', 's05-d:D', 's05-e:E', 's05-f:F', 's05-g:G', 's05-h:H', 's05-i:I', 's05-j:J', 's05-k:K', 's05-l:L', 's05-m:M', 's05-n:N', 's05-o:O', 's05-p:P', 's05-q:Q', 's05-r:R', 's05-s:S', 's05-t:T']);
     assert.equal(fetches, allowed);
     assert.equal(certificates, allowed);
     for (const probe of probes.slice(allowed)) {
@@ -272,7 +273,7 @@ test('actual stdout, stderr and output are sanitized even if rejected fetches co
   assert.equal(child.status, 0);
   assert.equal(child.stderr, 'previous-missing\n');
   assert.match(child.stdout, /S-01 down/);
-  assert.match(child.stdout, /config 5 timeout 0 dns 1 tls 0 connect 0 http 0/);
+  assert.match(child.stdout, /config 25 timeout 0 dns 1 tls 0 connect 0 http 0/);
 
   const [first, second] = await Promise.all([outPath, nextPath].map(async (path) => {
     const text = await readFile(path, 'utf8');
