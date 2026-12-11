@@ -75,7 +75,6 @@ site/status.sample.json       本機開發用的範例資料
           "id": "s01-b",
           "label": "B",
           "status": "up",
-          "httpStatus": 200,
           "responseMs": 184,
           "error": null,
           "certDays": 62,

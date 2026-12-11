@@ -147,7 +147,7 @@ test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without
       assert.equal(probe.status, 'unknown');
       assert.equal(probe.error, 'config');
       assert.equal(probe.lastCheckedAt, null);
-      assert.equal(probe.httpStatus, null);
+      assert.equal('httpStatus' in probe, false);
       assert.equal(probe.responseMs, null);
       assert.equal(probe.certDays, null);
       assert.deepEqual(probe.daily, []);

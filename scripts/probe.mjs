@@ -105,7 +105,9 @@ export async function main({
         const result = url ? await inspectTarget(url, dependencies) : {
           status: 'unknown', httpStatus: null, responseMs: null, error: 'config', certDays: null,
         };
-        return { id, label, ...result };
+        // The HTTP status code only decides up/down here; it is not published.
+        const { httpStatus: _httpStatus, ...published } = result;
+        return { id, label, ...published };
       })),
     })));
 

@@ -808,7 +808,6 @@
           if (typeof probe?.label !== "string" || probe.label.length !== 1 || !labels.includes(probe.label) ||
             probe.id !== `${group.code.toLowerCase().replace("-", "")}-${probe.label.toLowerCase()}` ||
             ids.has(probe.id) || !severity.includes(probe.status) ||
-            !(probe.httpStatus === null || (Number.isInteger(probe.httpStatus) && probe.httpStatus >= 100 && probe.httpStatus <= 599)) ||
             !(probe.responseMs === null || nonnegative(probe.responseMs)) ||
             !(probe.certDays === null || Number.isInteger(probe.certDays)) ||
             !optionalTimestamp(probe.upSince) || !optionalTimestamp(probe.downSince) ||
