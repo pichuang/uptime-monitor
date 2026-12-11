@@ -343,9 +343,9 @@
       .telemetry .probe-row > :is(:first-child, :last-child) { padding-inline: 0; }
       .probe-row > .code-cell { position: static; grid-column: span 6; align-self: center; }
       .status-cell { grid-column: span 6; justify-self: end; }
-      .http-cell { grid-column: span 2; }
-      .response-cell, .availability-cell, .cert-cell { grid-column: span 3; }
-      .duration-cell { grid-column: span 4; }
+      .availability-cell, .cert-cell { grid-column: span 3; }
+      .response-cell { grid-column: span 4; }
+      .duration-cell { grid-column: span 5; }
       .metric { font-size: .855rem; }
       .mobile-label { display: block; margin-block-end: .16rem; color: var(--amber-soft); font-size: .77rem; }
       .expand-cell { grid-column: 1 / -1; border-block-start: 1px solid var(--rule); }
@@ -422,14 +422,13 @@
         <table class="telemetry" id="telemetry" role="table">
           <caption class="sr-only">群組與探測點的狀態、回應時間、可用率與每日探測紀錄</caption>
           <colgroup>
-            <col style="width:9%"><col style="width:11%"><col style="width:5%"><col style="width:8%"><col style="width:13%">
-            <col span="4" style="width:6.5%"><col style="width:7%"><col style="width:21%">
+            <col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:15%">
+            <col span="4" style="width:6.5%"><col style="width:7%"><col style="width:23%">
           </colgroup>
           <thead role="rowgroup">
             <tr class="label" role="row">
               <th scope="col" role="columnheader">Code <small>代號</small></th>
               <th scope="col" role="columnheader">Status <small>狀態</small></th>
-              <th scope="col" role="columnheader">HTTP <small>狀態碼</small></th>
               <th scope="col" role="columnheader">Response <small>回應時間</small></th>
               <th scope="col" role="columnheader">Duration <small>持續時間</small></th>
               <th scope="col" role="columnheader">24H <small>可用率</small></th>
@@ -577,7 +576,6 @@
       row.dataset.status = probe.status;
       cell(row, "code-cell", null, "row").append(element("span", "probe-code", `${code}·${probe.label}`));
       cell(row, "status-cell").append(statusText(element("span", `status-tag label ${probe.status}`), probe.status));
-      cell(row, "http-cell", "HTTP").append(element("span", `metric${probe.status === "down" ? " critical" : ""}`, probe.httpStatus ?? "—"));
 
       const response = cell(row, "response-cell", "回應時間");
       if (probe.responseMs === null) {
@@ -653,7 +651,7 @@
       const worst = Math.max(...group.probes.map((probe) => severity.indexOf(probe.status)));
       row.dataset.status = severity[worst] ?? "unknown";
       const header = cell(row, "", null, "rowgroup");
-      header.colSpan = 11;
+      header.colSpan = 10;
       const button = element("button", "group-toggle");
       button.type = "button";
       button.id = `group-${group.code}`;
