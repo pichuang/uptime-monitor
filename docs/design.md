@@ -2,7 +2,7 @@
 
 ## 目的
 
-監控 5 個主站是否可用，以及已連續可用多久。結果放在公開的 GitHub Pages 頁面。公開頁面、資料檔、Actions log 和中斷 issue 都不應顯示受監控的網址、主機名稱或路徑。
+監控 5 個主站是否可用，以及已連續可用多久。結果放在公開的 GitHub Pages 頁面。公開頁面、資料檔、Actions log 和中斷 issue 都不應顯示受監控的網址、主機名稱、路徑或內容關鍵字。
 
 ## 監控對象
 
@@ -40,11 +40,16 @@
 
 **頁面與 repo 一律不出現網域、網址、站台的真實名稱或用途描述**（例如「部落格」「預約」）。代號與實際站台的對照只存在使用者自己手上與 secret 裡。
 
-公開設定在 `config/sites.json`，包含主站代號、探測點 ID、標籤及探測規則。實際探測網址只放在 repo secret `TARGETS`，格式是探測點 ID 對網址的 JSON 物件：
+公開設定在 `config/sites.json`，包含主站代號、探測點 ID、標籤及探測規則。實際探測網址和內容關鍵字只放在 repo secret `TARGETS`，格式是探測點 ID 對設定的 JSON 物件：
 
 ```json
-{"s01-a":"https://example.com/","s01-b":"https://example.com/health"}
+{
+  "s01-a": "https://example.com/",
+  "s01-b": { "url": "https://example.com/health", "expect": ["範例關鍵字"] }
+}
 ```
+
+值可以是 HTTPS 網址字串，或只含 `url` 和選填 `expect` 的物件。`url` 必須是有效的 HTTPS 網址；`expect` 必須是至少含一個非空字串的陣列。遇到未知鍵或不合法的值時，該探測點為 `unknown`，錯誤類別為 `config`，不發出請求；其他探測點照常執行。
 
 ## 架構
 
@@ -69,21 +74,26 @@ site/status.sample.json       本機開發用的範例資料
 主站與探測點可各自設定一個選填欄位：
 
 - `degradedMs` 放在主站物件，與 `code`、`probes` 同層。須為正整數，預設 3000 ms。S-05 設為 8000 ms，站下所有探測點都用這個門檻。
-- `anyResponse` 放在探測點物件，與 `id`、`label` 同層。須為布林值，預設 `false`。只有 `s05-o` 設為 `true`。收到低於 500 的 HTTP 狀態碼就視為有回應，4xx 的 `error` 為 `null`。
+- `anyResponse` 放在探測點物件，與 `id`、`label` 同層。須為布林值，預設 `false`。只有 `s05-o` 設為 `true`。開啟時接受 4xx，`error` 為 `null`；內容比對不受影響。
 
 欄位值不合法時回報 `sites-config` 並以離開碼 1 結束。兩個設定欄位和 HTTP 狀態碼都不發布到 `status.json`。
 
-- `fetch` 逾時為 10 秒，採用 `redirect: "manual"`，不跟隨重新導向。User-Agent 使用 `uptime-probe`。
-- 無回應或收到 5xx 時，等 3 秒重試一次。4xx 不重試。
+- `fetch` 逾時為 10 秒，包含讀取內文。採用 `redirect: "manual"`，不跟隨重新導向。User-Agent 使用 `uptime-probe`。
+- 有 `expect` 且收到 2xx（200 至 299）時才讀取內文；3xx、4xx、5xx 沿用原本的 HTTP 判定。只比對前 2 MB（2,097,152 位元組），達上限即停止讀取並取消串流。內文以 UTF-8 解碼，無效位元組以替代字元表示。用 `includes` 逐一比對關鍵字，區分大小寫。
+- `responseMs` 只量到收到 HTTP 標頭，不含讀取內文的時間。讀取途中逾時或斷線時，依網路錯誤分類，`httpStatus` 和 `responseMs` 都為 `null`。
+- 無回應、收到 5xx 或缺少任一關鍵字時，等 3 秒重試一次，採用重試結果。4xx 不重試。
 - TLS 憑證剩餘天數由 `node:tls` 讀取 `valid_to`。讀不到時為 `null`。
-- 狀態判定：
-  - `down`：重試後仍無回應或仍為 5xx，或收到 4xx 且未開啟 `anyResponse`。
-  - `degraded`：回應時間大於 `degradedMs`，或憑證剩餘天數小於 14 天。只適用於 2xx、3xx，或開啟 `anyResponse` 時低於 500 的回應。
-  - `up`：有可接受的 HTTP 回應，且未達降級條件。
-  - `unknown`：未提供有效的探測網址。
-- 主站狀態取探測點中最差的已知狀態（`down` > `degraded` > `up`）。全部未知時為 `unknown`。
 
-**不可外洩**：腳本啟動時對每個網址的主機名稱印 `::add-mask::<host>`，之後任何 log、錯誤訊息、status.json 都不得含網址、主機名稱或路徑。錯誤只記類別（`timeout`、`dns`、`tls`、`connect`、`http`）。
+| 狀態 | 判定 |
+|---|---|
+| `down` | 重試後仍無回應、仍為 5xx 或仍缺少任一關鍵字，或收到 4xx 且未開啟 `anyResponse`。 |
+| `degraded` | 有可接受的回應，但回應時間大於 `degradedMs` 或憑證剩餘天數小於 14 天。 |
+| `up` | 有可接受的回應，且未達降級條件。 |
+| `unknown` | 未提供有效的探測設定。 |
+
+主站狀態取探測點中最差的已知狀態（`down` > `degraded` > `up`）。全部未知時為 `unknown`。
+
+**不可外洩**：腳本在 GitHub Actions 啟動時，用 `::add-mask::` 遮罩主機名稱、網址和每個關鍵字。輸出 `status.json` 前，以不分大小寫的方式檢查 JSON 是否含主機名稱或關鍵字。若有，回報 `leak-check` 並以離開碼 1 結束，不寫入新檔案。診斷只記錯誤類別（`config`、`timeout`、`dns`、`tls`、`connect`、`http`、`content`），不輸出秘密值或內文。
 
 ## status.json 格式（頁面與探測腳本共同遵守）
 

@@ -18,11 +18,11 @@ function fakeProbe(attempts, certificate = null, options = {}) {
   const waits = [];
   const dependencies = {
     fetchImpl: async (url, options) => {
-      const { status, error, ms } = attempts[calls.length];
+      const { status, error, ms, response } = attempts[calls.length];
       calls.push({ url, options });
       time += ms ?? 50;
       if (error !== undefined) throw error;
-      return { status };
+      return response ?? { status };
     },
     readCertificate: async () => certificate,
     now: fixedNow,
@@ -83,6 +83,130 @@ test('anyResponse accepts 4xx, still checks latency and certificates, and retrie
     assert.deepEqual(await result, { status, httpStatus, responseMs: ms, error, certDays });
     assert.equal(calls.length, count);
     assert.deepEqual(waits, count === 2 ? [3_000] : []);
+  }
+});
+
+test('2xx bodies must include every keyword verbatim and use the retry result', async (t) => {
+  for (const [name, bodies, expect, anyResponse, status] of [
+    ['all keywords match', ['Welcome Fixture'], ['Welcome', 'Fixture'], false, 'up'],
+    ['one keyword is missing', ['Welcome', 'Welcome'], ['Welcome', 'Fixture'], false, 'down'],
+    ['retry matches', ['Welcome', 'Welcome Fixture'], ['Welcome', 'Fixture'], false, 'degraded'],
+    ['letter case differs', ['welcome', 'welcome'], ['Welcome'], false, 'down'],
+    ['anyResponse cannot clear a content error', ['', ''], ['Welcome'], true, 'down'],
+  ]) {
+    await t.test(name, async () => {
+      const attempts = bodies.map((body, index) => ({
+        response: new Response(body, { status: 201 }),
+        ms: index === 1 && status === 'degraded' ? 3_001 : 50,
+      }));
+      const { calls, waits, result } = fakeProbe(attempts, null, { expect, anyResponse });
+      assert.deepEqual(await result, {
+        status, httpStatus: 201, responseMs: attempts.at(-1).ms,
+        error: status === 'down' ? 'content' : null, certDays: null,
+      });
+      assert.equal(calls.length, attempts.length);
+      assert.deepEqual(waits, attempts.length === 2 ? [3_000] : []);
+    });
+  }
+});
+
+test('redirects and HTTP errors never read their body even with expect', async () => {
+  for (const [httpStatus, anyResponse, status, error, count] of [
+    [302, false, 'up', null, 1],
+    [404, false, 'down', 'http', 1],
+    [404, true, 'up', null, 1],
+    [503, false, 'down', 'http', 2],
+  ]) {
+    let reads = 0;
+    let cancellations = 0;
+    const attempts = Array.from({ length: count }, () => ({
+      response: new Response(new ReadableStream({
+        pull(controller) {
+          reads++;
+          controller.close();
+        },
+        cancel() { cancellations++; },
+      }, { highWaterMark: 0 }), { status: httpStatus }),
+    }));
+    const { calls, waits, result } = fakeProbe(attempts, null, { expect: ['Welcome'], anyResponse });
+    assert.deepEqual(await result, { status, httpStatus, responseMs: 50, error, certDays: null });
+    assert.equal(calls.length, count);
+    assert.deepEqual(waits, count === 2 ? [3_000] : []);
+    assert.equal(reads, 0);
+    assert.equal(cancellations, count);
+    assert.ok(calls.every(({ options }) => options.redirect === 'manual'));
+  }
+});
+
+test('content matching stops and cancels at the first 2 MB of bytes', async () => {
+  const encode = (text) => new TextEncoder().encode(text);
+  const prefix = encode('\u00e9'.repeat((2 * 1024 * 1024 - 8) / 2));
+  const boundary = encode('BoundaryAfterLimit');
+  for (const [keyword, status, count] of [['Boundary', 'up', 1], ['AfterLimit', 'down', 2]]) {
+    let reads = 0;
+    let cancellations = 0;
+    const attempts = Array.from({ length: count }, () => {
+      const chunks = [prefix, boundary];
+      return {
+        response: new Response(new ReadableStream({
+          pull(controller) {
+            reads++;
+            if (chunks.length) controller.enqueue(chunks.shift());
+            else controller.close();
+          },
+          cancel() { cancellations++; },
+        }, { highWaterMark: 0 })),
+      };
+    });
+    const { calls, result } = fakeProbe(attempts, null, { expect: [keyword] });
+    assert.deepEqual(await result, {
+      status, httpStatus: 200, responseMs: 50, error: status === 'down' ? 'content' : null, certDays: null,
+    });
+    assert.equal(calls.length, count);
+    assert.equal(reads, 2 * count);
+    assert.equal(cancellations, count);
+  }
+});
+
+test('UTF-8 matching tolerates invalid bytes and joins characters split across chunks', async () => {
+  const keyword = '範例關鍵字';
+  const bytes = new TextEncoder().encode(keyword);
+  let time = 0;
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(Uint8Array.of(0xff, bytes[0]));
+      controller.enqueue(bytes.subarray(1));
+    },
+    pull(controller) {
+      time = 400;
+      controller.close();
+    },
+  }, { highWaterMark: 0 }));
+  const { calls, result } = fakeProbe([{ response }], null, {
+    expect: [keyword], monotonicNow: () => time,
+  });
+  assert.deepEqual(await result, { status: 'up', httpStatus: 200, responseMs: 0, error: null, certDays: null });
+  assert.equal(time, 400);
+  assert.equal(calls.length, 1);
+});
+
+test('errors while reading the body are classified and retried as network failures', async () => {
+  for (const [error, category] of [
+    [new DOMException('fixture timeout', 'TimeoutError'), 'timeout'],
+    [Object.assign(new Error('fixture disconnect'), { code: 'ECONNRESET' }), 'connect'],
+  ]) {
+    const attempts = Array.from({ length: 2 }, () => ({
+      response: new Response(new ReadableStream({
+        start(controller) { controller.enqueue(new TextEncoder().encode('Welcome')); },
+        pull(controller) { controller.error(error); },
+      }, { highWaterMark: 0 })),
+    }));
+    const { calls, waits, result } = fakeProbe(attempts, null, { expect: ['Welcome'] });
+    assert.deepEqual(await result, {
+      status: 'down', httpStatus: null, responseMs: null, error: category, certDays: null,
+    });
+    assert.equal(calls.length, 2);
+    assert.deepEqual(waits, [3_000]);
   }
 });
 
@@ -235,6 +359,46 @@ test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without
   }
 });
 
+test('malformed TARGETS objects affect only their own probes and make no network calls', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  const goodUrl = 'https://example.com/fixture-ok';
+  const badUrl = 'https://example.com/fixture-invalid';
+  const fetches = [];
+  const certificates = [];
+  const invalid = {
+    's05-a': { url: badUrl, expect: ['StAtUs'], unexpected: true },
+    's05-b': { expect: ['Welcome'] },
+    's05-c': { url: badUrl, expect: [] },
+    's05-d': { url: badUrl, expect: ['Welcome', 1] },
+    's05-e': { url: badUrl, expect: 'Welcome' },
+    's05-f': { url: badUrl, expect: [''] },
+    's05-g': { url: 'http://example.com/fixture-invalid' },
+    's05-h': { url: 'not a URL' },
+    's05-i': { url: 1 },
+  };
+  const execution = run({
+    outPath,
+    env: { GITHUB_ACTIONS: 'true' },
+    targets: JSON.stringify({ ...invalid, 's01-a': { url: goodUrl, expect: ['Welcome'] } }),
+    fetchImpl: async (url) => {
+      fetches.push(url);
+      return new Response('Welcome');
+    },
+    readCertificate: async (url) => { certificates.push(url.href); },
+  });
+  assert.equal(await execution.result, 0);
+  assert.ok(execution.stdout.includes('::add-mask::StAtUs'));
+  const { groups } = await readSnapshot(outPath);
+  const probes = groups.flatMap(({ probes }) => probes);
+  assert.deepEqual(fetches, [goodUrl]);
+  assert.deepEqual(certificates, [goodUrl]);
+  assert.equal(probes.find(({ id }) => id === 's01-a').status, 'up');
+  for (const id of Object.keys(invalid)) {
+    const { status, error } = probes.find((probe) => probe.id === id);
+    assert.deepEqual([status, error], ['unknown', 'config']);
+  }
+});
+
 test('Actions masks configured values first and starts probes concurrently', async (t) => {
   const outPath = join(await workspace(t), 'status.json');
   const urlWithPercent = `${secret}%0A`;
@@ -311,6 +475,59 @@ test('leak check runs before writing and reports no values or filenames', async 
   assert.deepEqual(execution.stdout, []);
   assert.deepEqual(execution.stderr, ['leak-check']);
   assert.equal(await readFile(outPath, 'utf8'), 'unchanged');
+});
+
+test('keyword matches in JSON are blocked case-insensitively before creating output', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  for (const [keyword, runId] of [['StAtUs', 'local'], ['Fixture"\nValue', 'FIXTURE"\nVALUE']]) {
+    const execution = run({
+      outPath,
+      env: { GITHUB_RUN_ID: runId },
+      targets: { 's01-a': { url: 'https://example.com/', expect: [keyword] } },
+      fetchImpl: async () => new Response(keyword),
+    });
+    assert.equal(await execution.result, 1);
+    assert.deepEqual(execution.stdout, []);
+    assert.deepEqual(execution.stderr, ['leak-check']);
+    await assert.rejects(readFile(outPath), { code: 'ENOENT' });
+  }
+});
+
+test('object targets mask each keyword only in Actions and publish only categories', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  const url = 'https://example.com/fixture';
+  const expect = ['範例關鍵字', '範例%記號\r\n下一行'];
+  for (const env of [{}, { GITHUB_ACTIONS: 'true' }]) {
+    const execution = run({
+      outPath,
+      env,
+      targets: JSON.stringify({
+        's01-a': { url, expect },
+        's01-b': { url: `${url}/without-expect` },
+        's05-o': { url: `${url}/missing`, expect: [expect[0]] },
+      }),
+      fetchImpl: async (address) => new Response(address === url ? expect.join(' ') : ''),
+    });
+    assert.equal(await execution.result, 0);
+    const masks = execution.stdout.filter((line) => line.startsWith('::add-mask::'));
+    assert.deepEqual(masks.filter((line) => !line.includes('example.com')), env.GITHUB_ACTIONS ? [
+      '::add-mask::範例關鍵字', '::add-mask::範例%25記號%0D%0A下一行', '::add-mask::範例關鍵字',
+    ] : []);
+    if (!env.GITHUB_ACTIONS) assert.deepEqual(masks, []);
+    const logs = [...execution.stdout.filter((line) => !line.startsWith('::add-mask::')), ...execution.stderr];
+    assert.ok(logs.includes('config 24 timeout 0 dns 0 tls 0 connect 0 http 0 content 1'));
+    const text = await readFile(outPath, 'utf8');
+    for (const keyword of expect) {
+      assert.ok(!logs.some((line) => line.includes(keyword)));
+      assert.ok(!text.includes(JSON.stringify(keyword).slice(1, -1)));
+    }
+    const { groups } = JSON.parse(text);
+    const probes = groups.flatMap(({ probes }) => probes);
+    assert.equal(probes.find(({ id }) => id === 's01-a').status, 'up');
+    assert.equal(probes.find(({ id }) => id === 's01-b').status, 'up');
+    const { status, error } = probes.find(({ id }) => id === 's05-o');
+    assert.deepEqual([status, error], ['down', 'content']);
+  }
 });
 
 test('actual stdout, stderr and output are sanitized even if rejected fetches contain secrets', async (t) => {

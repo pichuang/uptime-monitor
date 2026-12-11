@@ -12,16 +12,20 @@ GitHub Pages 提供 `site/index.html`，由瀏覽器讀取 `data` 分支的資�
 
 ## 設定 `TARGETS`
 
-到 GitHub 儲存庫的 **Settings** → **Secrets and variables** → **Actions**，選取 **New repository secret**。名稱填 `TARGETS`，值填探測點 ID 對應 HTTPS 網址的 JSON 物件：
+到 GitHub 儲存庫的 **Settings** → **Secrets and variables** → **Actions**，選取 **New repository secret**。名稱填 `TARGETS`，值填探測點 ID 對應設定的 JSON 物件。只檢查 HTTP 狀態時填 HTTPS 網址字串；要檢查內容時填 `url` 和 `expect`：
 
 ```json
 {
   "s01-a": "https://example.com/",
-  "s01-b": "https://example.com/health"
+  "s01-b": { "url": "https://example.com/health", "expect": ["範例關鍵字", "範例識別字"] }
 }
 ```
 
-依 `config/sites.json` 補齊要監控的 ID。未設定的探測點顯示 `unknown`。實際網址只放在 secret，不寫入儲存庫。
+依 `config/sites.json` 補齊要監控的 ID。物件只接受 `url` 和選填的 `expect`。`expect` 若有設定，須為至少含一個非空字串的陣列。未設定或格式不合法的探測點顯示 `unknown`，不發出請求。
+
+有 `expect` 時，只比對 2xx 回應內文的前 2 MB，區分大小寫。所有關鍵字都要出現；重試後仍缺漏時判為 `down`，錯誤類別為 `content`。`anyResponse` 只影響 4xx，不會略過內容比對。
+
+實際網址和關鍵字只放在 secret。關鍵字請選不會出現在輸出 JSON 的獨特字詞，避免使用 `up`、`down`、`error`、`status`、`label` 等欄位名或狀態值。外洩檢查不分大小寫；只要輸出 JSON 含有任一關鍵字，整次探測就會以 `leak-check` 中止，不發布新資料。
 
 ## 調整探測規則
 

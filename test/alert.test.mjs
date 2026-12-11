@@ -93,6 +93,20 @@ test('a new outage publishes only its public identifiers, error and Taiwan time'
   assert.equal(requests[2].auth, `Bearer ${token}`);
 });
 
+test('an outage caused by missing content publishes the content category', async () => {
+  const current = snapshot({ O: 'down' });
+  current.groups[0].probes[0].error = 'content';
+  const { code, requests, stderr } = await run({
+    previous: snapshot({ O: 'up' }),
+    current,
+    replies: [[200, []], [200], [201]],
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(stderr, []);
+  assert.deepEqual(requestPaths(requests), [`GET ${listPath}`, `GET ${labelPath}`, `POST ${issuesPath}`]);
+  assert.match(requests[2].body.body, /^錯誤類別：content$/m);
+});
+
 test('open issues are found by marker across pages, regardless of title', async () => {
   const { code, requests, stderr } = await run({
     previous: snapshot({ O: 'up' }),

@@ -7,7 +7,7 @@ const GROUP_NAMES = new Map([
   ['S-01', '飛機'], ['S-02', '順流'], ['S-03', '大銘'], ['S-04', '黑空'], ['S-05', '無名'],
 ]);
 const STATUSES = new Set(['down', 'degraded', 'up', 'unknown']);
-const ERRORS = new Set(['dns', 'tls', 'timeout', 'connect', 'http']);
+const ERRORS = new Set(['dns', 'tls', 'timeout', 'connect', 'http', 'content']);
 const ISSUE_MARKER = /^<!-- uptime-probe-id: (s\d{2}-[a-z]) -->$/m;
 const TAIPEI_TIME = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',

@@ -5,7 +5,7 @@ import { inspectTarget, readCertDays } from './lib/network.mjs';
 import { isHistory, updateState } from './lib/state.mjs';
 
 const SITES_PATH = new URL('../config/sites.json', import.meta.url);
-const ERROR_CATEGORIES = ['config', 'timeout', 'dns', 'tls', 'connect', 'http'];
+const ERROR_CATEGORIES = ['config', 'timeout', 'dns', 'tls', 'connect', 'http', 'content'];
 
 function escapeCommandValue(value) {
   return value.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
@@ -21,21 +21,40 @@ function loadTargets(targets, mask, stdout) {
     }
   }
 
-  const urls = new Map();
-  const hosts = new Set();
-  if (!values || typeof values !== 'object' || Array.isArray(values)) return { urls, hosts };
+  const targetsById = new Map();
+  const secrets = new Set();
+  if (!values || typeof values !== 'object' || Array.isArray(values)) return { targetsById, secrets };
   for (const [id, value] of Object.entries(values)) {
-    if (typeof value !== 'string' || !URL.canParse(value)) continue;
-    const url = new URL(value);
-    if (!url.hostname) continue;
+    const legacy = typeof value === 'string';
+    const target = legacy ? { url: value } : value;
+    if (!target || typeof target !== 'object' || Array.isArray(target)) continue;
+
+    const address = Object.hasOwn(target, 'url') ? target.url : undefined;
+    const url = typeof address === 'string' && URL.canParse(address) ? new URL(address) : null;
+    const hasExpect = Object.hasOwn(target, 'expect');
+    const expect = hasExpect ? target.expect : undefined;
+    const keywords = Array.isArray(expect)
+      ? expect.filter((keyword) => typeof keyword === 'string' && keyword.length > 0) : [];
     if (mask) {
-      stdout(`::add-mask::${escapeCommandValue(url.hostname)}`);
-      stdout(`::add-mask::${escapeCommandValue(value)}`);
+      if (url?.hostname) {
+        stdout(`::add-mask::${escapeCommandValue(url.hostname)}`);
+        stdout(`::add-mask::${escapeCommandValue(address)}`);
+      }
+      for (const keyword of keywords) stdout(`::add-mask::${escapeCommandValue(keyword)}`);
     }
-    hosts.add(url.hostname.toLowerCase().replace(/^\[|\]$/g, ''));
-    if (url.protocol === 'https:') urls.set(id, url);
+    if (!url?.hostname) continue;
+    if (!legacy && (url.protocol !== 'https:' ||
+      Object.keys(target).some((key) => key !== 'url' && key !== 'expect') ||
+      (hasExpect && (keywords.length === 0 || keywords.length !== expect.length)))) continue;
+    secrets.add(url.hostname.toLowerCase().replace(/^\[|\]$/g, ''));
+    if (url.protocol !== 'https:') continue;
+    targetsById.set(id, { url, expect });
+    for (const keyword of keywords) {
+      secrets.add(keyword.toLowerCase());
+      secrets.add(JSON.stringify(keyword).slice(1, -1).toLowerCase());
+    }
   }
-  return { urls, hosts };
+  return { targetsById, secrets };
 }
 
 async function readHistory(path, readFile) {
@@ -92,7 +111,7 @@ export async function main({
   stderr = console.error,
 } = {}) {
   try {
-    const { urls, hosts } = loadTargets(targets, env.GITHUB_ACTIONS === 'true', stdout);
+    const { targetsById, secrets } = loadTargets(targets, env.GITHUB_ACTIONS === 'true', stdout);
     if (!outPath) {
       stderr('output-config');
       return 1;
@@ -115,11 +134,11 @@ export async function main({
     const measures = await Promise.all(sites.map(async ({ code, probes, degradedMs }) => ({
       code,
       probes: await Promise.all(probes.map(async ({ id, label, anyResponse }) => {
-        const url = urls.get(id);
-        const result = url ? await inspectTarget(url, { ...dependencies, degradedMs, anyResponse }) : {
-          status: 'unknown', httpStatus: null, responseMs: null, error: 'config', certDays: null,
-        };
-        // The HTTP status code only decides up/down here; it is not published.
+        const target = targetsById.get(id);
+        const result = target
+          ? await inspectTarget(target.url, { ...dependencies, degradedMs, anyResponse, expect: target.expect })
+          : { status: 'unknown', httpStatus: null, responseMs: null, error: 'config', certDays: null };
+        // HTTP status codes are not published.
         const { httpStatus: _httpStatus, ...published } = result;
         return { id, label, ...published };
       })),
@@ -139,7 +158,7 @@ export async function main({
 
     const text = `${JSON.stringify(snapshot, null, 2)}\n`;
     const lowerText = text.toLowerCase();
-    if ([...hosts].some((host) => lowerText.includes(host))) {
+    if ([...secrets].some((secret) => lowerText.includes(secret))) {
       stderr('leak-check');
       return 1;
     }

@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import { connect } from 'node:tls';
 
 const TIMEOUT_MS = 10_000;
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 function classifyError(error) {
   const causes = [error, error?.cause];
@@ -44,34 +45,59 @@ export function readCertDays(url, now) {
   });
 }
 
-async function attempt(url, fetchImpl, monotonicNow) {
-  const start = monotonicNow();
-  let response;
+async function readBodyPrefix(body) {
+  if (!body) return '';
+
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let remaining = MAX_BODY_BYTES;
+  let text = '';
   try {
-    response = await fetchImpl(url.href, {
+    while (remaining > 0) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      const prefix = value.subarray(0, remaining);
+      text += decoder.decode(prefix, { stream: true });
+      remaining -= prefix.byteLength;
+    }
+    void reader.cancel().catch(() => {});
+    return text + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function attempt(url, fetchImpl, monotonicNow, expect) {
+  const start = monotonicNow();
+  try {
+    const response = await fetchImpl(url.href, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       redirect: 'manual',
       headers: { 'User-Agent': 'uptime-probe' },
     });
+    const responseMs = Math.ceil(monotonicNow() - start);
+    const httpStatus = response.status;
+    let error = httpStatus >= 400 ? 'http' : null;
+    if (expect && httpStatus >= 200 && httpStatus < 300) {
+      const text = await readBodyPrefix(response.body);
+      if (!expect.every((keyword) => text.includes(keyword))) error = 'content';
+    } else {
+      void response.body?.cancel().catch(() => {});
+    }
+    return { httpStatus, responseMs, error };
   } catch (error) {
     return { httpStatus: null, responseMs: null, error: classifyError(error) };
   }
-
-  const responseMs = Math.ceil(monotonicNow() - start);
-  const httpStatus = response.status;
-  // Only headers are measured; a body that has already closed needs no further cleanup.
-  void response.body?.cancel().catch(() => {});
-  return { httpStatus, responseMs, error: httpStatus >= 400 ? 'http' : null };
 }
 
 export async function inspectTarget(url, {
-  fetchImpl, readCertificate, now, monotonicNow, sleep, degradedMs = 3_000, anyResponse = false,
+  fetchImpl, readCertificate, now, monotonicNow, sleep, degradedMs = 3_000, anyResponse = false, expect,
 }) {
   async function checkHttp() {
-    const first = await attempt(url, fetchImpl, monotonicNow);
-    if (first.httpStatus !== null && first.httpStatus < 500) return first;
+    const first = await attempt(url, fetchImpl, monotonicNow, expect);
+    if (first.httpStatus !== null && first.httpStatus < 500 && first.error !== 'content') return first;
     await sleep(3_000);
-    return attempt(url, fetchImpl, monotonicNow);
+    return attempt(url, fetchImpl, monotonicNow, expect);
   }
 
   async function checkCert() {
@@ -85,9 +111,9 @@ export async function inspectTarget(url, {
 
   const [http, certDays] = await Promise.all([checkHttp(), checkCert()]);
   const { httpStatus, responseMs, error: httpError } = http;
-  const acceptedResponse = anyResponse && httpStatus !== null && httpStatus < 500;
-  const error = acceptedResponse ? null : httpError;
-  const degraded = (acceptedResponse || (httpStatus >= 200 && httpStatus < 400)) &&
+  const acceptedClientError = anyResponse && httpStatus >= 400 && httpStatus < 500;
+  const error = acceptedClientError ? null : httpError;
+  const degraded = (acceptedClientError || (httpStatus >= 200 && httpStatus < 400)) &&
     (responseMs > degradedMs || (certDays !== null && certDays < 14));
   const status = error ? 'down' : degraded ? 'degraded' : 'up';
   return { status, httpStatus, responseMs, error, certDays };
