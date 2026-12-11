@@ -140,7 +140,7 @@ test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without
     assert.deepEqual(groups.map(({ code }) => code), ['S-01', 'S-02', 'S-03', 'S-04']);
     const probes = groups.flatMap(({ probes }) => probes);
     assert.deepEqual(probes.map(({ id, label }) => `${id}:${label}`),
-      ['s01-a:A', 's01-b:B', 's01-c:C', 's01-d:D', 's02-a:A', 's02-b:B', 's03-a:A', 's04-a:A']);
+      ['s01-a:A', 's01-b:B', 's01-c:C', 's02-a:A', 's03-a:A', 's04-a:A']);
     assert.equal(fetches, allowed);
     assert.equal(certificates, allowed);
     for (const probe of probes.slice(allowed)) {
@@ -272,7 +272,7 @@ test('actual stdout, stderr and output are sanitized even if rejected fetches co
   assert.equal(child.status, 0);
   assert.equal(child.stderr, 'previous-missing\n');
   assert.match(child.stdout, /S-01 down/);
-  assert.match(child.stdout, /config 6 timeout 0 dns 1 tls 0 connect 0 http 0/);
+  assert.match(child.stdout, /config 4 timeout 0 dns 1 tls 0 connect 0 http 0/);
 
   const [first, second] = await Promise.all([outPath, nextPath].map(async (path) => {
     const text = await readFile(path, 'utf8');

@@ -5,15 +5,13 @@
       "probes": [
         { "id": "s01-a", "label": "A" },
         { "id": "s01-b", "label": "B" },
-        { "id": "s01-c", "label": "C" },
-        { "id": "s01-d", "label": "D" }
+        { "id": "s01-c", "label": "C" }
       ]
     },
     {
       "code": "S-02",
       "probes": [
-        { "id": "s02-a", "label": "A" },
-        { "id": "s02-b", "label": "B" }
+        { "id": "s02-a", "label": "A" }
       ]
     },
     {
