@@ -7,12 +7,12 @@ import test from 'node:test';
 import { inspectTarget } from '../scripts/lib/network.mjs';
 import { main } from '../scripts/probe.mjs';
 
-const secret = 'https://secret-host.invalid/path';
+const secret = 'https://probe.example.com/path';
 const endpoint = new URL(secret);
 const fixedNow = () => new Date('2026-03-01T16:00:00.000Z');
 const entrypoint = new URL('../scripts/probe.mjs', import.meta.url);
 
-function fakeProbe(attempts, certificate = null) {
+function fakeProbe(attempts, certificate = null, options = {}) {
   let time = 0;
   const calls = [];
   const waits = [];
@@ -29,7 +29,7 @@ function fakeProbe(attempts, certificate = null) {
     monotonicNow: () => time,
     sleep: async (ms) => { waits.push(ms); },
   };
-  return { calls, waits, result: inspectTarget(endpoint, dependencies) };
+  return { calls, waits, result: inspectTarget(endpoint, { ...dependencies, ...options }) };
 }
 
 test('HTTP classes, latency boundary and certificate expiry determine status', async (t) => {
@@ -69,7 +69,24 @@ test('retries network failures and 5xx once; successful retry replaces the failu
   }
 });
 
-test('network failures report only the timeout, dns, tls or connect category', async (t) => {
+test('anyResponse accepts 4xx, still checks latency and certificates, and retries 5xx', async () => {
+  for (const [httpStatus, ms, certDays, status, error, count] of [
+    [403, 5_000, 14, 'up', null, 1],
+    [404, 8_000, null, 'up', null, 1],
+    [404, 9_000, null, 'degraded', null, 1],
+    [404, 50, 13, 'degraded', null, 1],
+    [503, 50, null, 'down', 'http', 2],
+  ]) {
+    const { calls, waits, result } = fakeProbe(Array(count).fill({ status: httpStatus, ms }), certDays, {
+      anyResponse: true, degradedMs: 8_000,
+    });
+    assert.deepEqual(await result, { status, httpStatus, responseMs: ms, error, certDays });
+    assert.equal(calls.length, count);
+    assert.deepEqual(waits, count === 2 ? [3_000] : []);
+  }
+});
+
+test('network failures retain their categories even with anyResponse', async (t) => {
   const nested = (code) => new TypeError(secret, { cause: Object.assign(new Error(secret), { code }) });
   for (const [name, error, category] of [
     ['AbortError', new DOMException(secret, 'AbortError'), 'timeout'],
@@ -84,12 +101,14 @@ test('network failures report only the timeout, dns, tls or connect category', a
     ['ECONNRESET', nested('ECONNRESET'), 'connect'],
   ]) {
     await t.test(name, async () => {
-      const { calls, waits, result } = fakeProbe([{ error }, { error }]);
-      assert.deepEqual(await result, {
-        status: 'down', httpStatus: null, responseMs: null, error: category, certDays: null,
-      });
-      assert.equal(calls.length, 2);
-      assert.deepEqual(waits, [3_000]);
+      for (const anyResponse of [false, true]) {
+        const { calls, waits, result } = fakeProbe([{ error }, { error }], null, { anyResponse });
+        assert.deepEqual(await result, {
+          status: 'down', httpStatus: null, responseMs: null, error: category, certDays: null,
+        });
+        assert.equal(calls.length, 2);
+        assert.deepEqual(waits, [3_000]);
+      }
     });
   }
 });
@@ -121,6 +140,65 @@ function run(options) {
 async function readSnapshot(path) {
   return JSON.parse(await readFile(path, 'utf8'));
 }
+
+test('configured exceptions apply only to the intended groups and probes and are not published', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  for (const [id, httpStatus, ms, status, error] of [
+    ['s01-a', 200, 5_000, 'degraded', null],
+    ['s05-a', 200, 5_000, 'up', null],
+    ['s05-a', 404, 5_000, 'down', 'http'],
+    ['s05-o', 404, 5_000, 'up', null],
+    ['s05-o', 404, 9_000, 'degraded', null],
+  ]) {
+    let time = 0;
+    const execution = run({
+      targets: { [id]: secret },
+      outPath,
+      monotonicNow: () => time,
+      fetchImpl: async () => {
+        time += ms;
+        return { status: httpStatus };
+      },
+    });
+    assert.equal(await execution.result, 0);
+    const { groups } = await readSnapshot(outPath);
+    const probes = groups.flatMap((group) => group.probes);
+    const probe = probes.find((probe) => probe.id === id);
+    assert.deepEqual([probe.status, probe.responseMs, probe.error], [status, ms, error]);
+    for (const group of groups) {
+      assert.equal(Object.hasOwn(group, 'degradedMs'), false);
+    }
+    for (const field of ['httpStatus', 'anyResponse', 'degradedMs']) {
+      assert.equal(probes.some((probe) => Object.hasOwn(probe, field)), false);
+    }
+  }
+});
+
+test('invalid optional settings report sites-config instead of probing or publishing', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  let fetches = 0;
+  await writeFile(outPath, 'unchanged');
+  for (const [key, values] of [
+    ['degradedMs', [0, -1, 0.5, '8000', true, null]],
+    ['anyResponse', [0, 'true', null, {}]],
+  ]) {
+    for (const value of values) {
+      const probe = { id: 's01-a', label: 'A' };
+      const site = { code: 'S-01', probes: [probe] };
+      (key === 'degradedMs' ? site : probe)[key] = value;
+      const execution = run({
+        outPath,
+        targets: { 's01-a': secret },
+        readFile: async () => JSON.stringify({ sites: [site] }),
+        fetchImpl: async () => { fetches++; return { status: 200 }; },
+      });
+      assert.equal(await execution.result, 1);
+      assert.deepEqual(execution.stderr, ['sites-config']);
+    }
+    assert.equal(fetches, 0);
+  }
+  assert.equal(await readFile(outPath, 'utf8'), 'unchanged');
+});
 
 test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without network calls', async (t) => {
   const outPath = join(await workspace(t), 'status.json');
@@ -162,7 +240,7 @@ test('Actions masks configured values first and starts probes concurrently', asy
   const urlWithPercent = `${secret}%0A`;
   const seen = [];
   const masks = [
-    '::add-mask::secret-host.invalid', `::add-mask::${secret}%250A`,
+    '::add-mask::probe.example.com', `::add-mask::${secret}%250A`,
     '::add-mask::example.com', '::add-mask::https://example.com/',
   ];
   let release;
@@ -199,7 +277,7 @@ test('Actions masks configured values first and starts probes concurrently', asy
 
 test('bad history is ignored and missing or unwritable output fails with safe diagnostics', async (t) => {
   const dir = await workspace(t);
-  const prevPath = join(dir, 'secret-host.invalid-previous.json');
+  const prevPath = join(dir, 'probe.example.com-previous.json');
   const outPath = join(dir, 'status.json');
   const targets = { 's01-a': secret };
   for (const [text, warning] of [
@@ -227,7 +305,7 @@ test('leak check runs before writing and reports no values or filenames', async 
   const execution = run({
     outPath,
     targets: { 's01-a': secret },
-    env: { GITHUB_RUN_ID: 'SECRET-HOST.INVALID' },
+    env: { GITHUB_RUN_ID: 'PROBE.EXAMPLE.COM' },
   });
   assert.equal(await execution.result, 1);
   assert.deepEqual(execution.stdout, []);
@@ -269,7 +347,7 @@ test('actual stdout, stderr and output are sanitized even if rejected fetches co
     encoding: 'utf8',
     timeout: 5_000,
   });
-  assert.doesNotMatch(`${child.stdout}\n${child.stderr}`, /secret-host|\/path/);
+  assert.doesNotMatch(`${child.stdout}\n${child.stderr}`, /example\.com|\/path/);
   assert.equal(child.status, 0);
   assert.equal(child.stderr, 'previous-missing\n');
   assert.match(child.stdout, /S-01 down/);
@@ -277,7 +355,7 @@ test('actual stdout, stderr and output are sanitized even if rejected fetches co
 
   const [first, second] = await Promise.all([outPath, nextPath].map(async (path) => {
     const text = await readFile(path, 'utf8');
-    assert.doesNotMatch(text, /secret-host|\/path/);
+    assert.doesNotMatch(text, /example\.com|\/path/);
     const snapshot = JSON.parse(text);
     assert.equal(text, `${JSON.stringify(snapshot, null, 2)}\n`);
     return snapshot;

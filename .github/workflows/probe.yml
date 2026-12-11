@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: uptime-probe
@@ -65,3 +66,12 @@ jobs:
             echo 'data-push' >&2
             exit 1
           fi
+
+      - name: Notify outages
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PREV_STATUS: ${{ runner.temp }}/uptime-previous.json
+          NEW_STATUS: ${{ runner.temp }}/uptime-status.json
+          STATUS_PAGE_URL: ${{ vars.STATUS_PAGE_URL }}
+        run: node scripts/alert.mjs

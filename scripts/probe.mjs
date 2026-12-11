@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile as readText, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { inspectTarget, readCertDays } from './lib/network.mjs';
@@ -38,7 +38,7 @@ function loadTargets(targets, mask, stdout) {
   return { urls, hosts };
 }
 
-async function readHistory(path) {
+async function readHistory(path, readFile) {
   if (!path) return { previous: null, warning: 'previous-missing' };
   let text;
   try {
@@ -53,6 +53,15 @@ async function readHistory(path) {
     if (!(error instanceof SyntaxError)) throw error;
   }
   return { previous: null, warning: 'previous-invalid' };
+}
+
+function validSites(sites) {
+  return Array.isArray(sites) && sites.every((site) =>
+    typeof site?.code === 'string' &&
+    (!Object.hasOwn(site, 'degradedMs') || (Number.isInteger(site.degradedMs) && site.degradedMs > 0)) &&
+    Array.isArray(site.probes) && site.probes.every((probe) =>
+      typeof probe?.id === 'string' && typeof probe.label === 'string' &&
+      (!Object.hasOwn(probe, 'anyResponse') || typeof probe.anyResponse === 'boolean')));
 }
 
 function summarize(groups, durationMs, stdout) {
@@ -73,6 +82,7 @@ export async function main({
   targets = env.TARGETS,
   prevPath = argv[2] ?? env.PREV_STATUS,
   outPath = argv[3] ?? env.OUT_STATUS,
+  readFile = readText,
   fetchImpl = globalThis.fetch,
   readCertificate = readCertDays,
   now = () => new Date(),
@@ -88,7 +98,7 @@ export async function main({
       return 1;
     }
     const start = monotonicNow();
-    const { previous, warning } = await readHistory(prevPath);
+    const { previous, warning } = await readHistory(prevPath, readFile);
     let sites;
     try {
       ({ sites } = JSON.parse(await readFile(SITES_PATH, 'utf8')));
@@ -96,13 +106,17 @@ export async function main({
       stderr('sites-config');
       return 1;
     }
+    if (!validSites(sites)) {
+      stderr('sites-config');
+      return 1;
+    }
 
     const dependencies = { fetchImpl, readCertificate, now, monotonicNow, sleep };
-    const measures = await Promise.all(sites.map(async ({ code, probes }) => ({
+    const measures = await Promise.all(sites.map(async ({ code, probes, degradedMs }) => ({
       code,
-      probes: await Promise.all(probes.map(async ({ id, label }) => {
+      probes: await Promise.all(probes.map(async ({ id, label, anyResponse }) => {
         const url = urls.get(id);
-        const result = url ? await inspectTarget(url, dependencies) : {
+        const result = url ? await inspectTarget(url, { ...dependencies, degradedMs, anyResponse }) : {
           status: 'unknown', httpStatus: null, responseMs: null, error: 'config', certDays: null,
         };
         // The HTTP status code only decides up/down here; it is not published.

@@ -2,11 +2,11 @@
 
 ## 用途
 
-監控 4 個主站、共 8 個 HTTPS 探測點，記錄目前狀態、連續存活時間與近期中斷。公開頁面和資料只用代號，不公開受監控的網址。
+監控 5 個主站、共 27 個 HTTPS 探測點，記錄目前狀態、連續存活時間與近期中斷。公開頁面和資料只用代號，不公開受監控的網址。
 
 ## 架構
 
-依照[設計文件](docs/design.md)，`config/sites.json` 只定義代號和標籤。Probe 工作流程以 Node.js 22 執行 `scripts/probe.mjs`，讀取上一版結果，並用單一提交覆寫 `data` 分支。該分支只存 `status.json`。
+依照[設計文件](docs/design.md)，`config/sites.json` 定義探測點的代號、標籤和判定規則。Probe 工作流程以 Node.js 22 執行 `scripts/probe.mjs`，讀取上一版結果，並用單一提交覆寫 `data` 分支。該分支只存 `status.json`。
 
 GitHub Pages 提供 `site/index.html`，由瀏覽器讀取 `data` 分支的資料。網址未設定或讀取失敗時，頁面改用 `site/status.sample.json` 並標示「示範資料」。
 
@@ -22,6 +22,19 @@ GitHub Pages 提供 `site/index.html`，由瀏覽器讀取 `data` 分支的資�
 ```
 
 依 `config/sites.json` 補齊要監控的 ID。未設定的探測點顯示 `unknown`。實際網址只放在 secret，不寫入儲存庫。
+
+## 調整探測規則
+
+- 在 `config/sites.json` 的主站物件中設定 `degradedMs`（與 `code`、`probes` 同層）。單位是毫秒，須為正整數。回應超過門檻時判為 `degraded`。目前只有 S-05 設為 8000 ms，其餘主站沿用預設的 3000 ms。
+- 在探測點物件中設定 `anyResponse: true`，可把 4xx 視為有回應。目前僅 `s05-o` 開啟。回應過慢或憑證剩不到 14 天仍會判為 `degraded`；5xx 或無回應仍會重試一次，重試失敗才判為 `down`。
+
+兩個欄位都可省略。填入不合法的值時，探測會以 `sites-config` 結束，不發布新資料。
+
+## 接收中斷通知
+
+資料發布成功後，探測點轉為 `down` 時會開立 `outage` issue，例如 `S-05·O 中斷`。已有開啟中的 issue 就不重複開立。第一次沒有上一版資料時，只為目前中斷且沒有開啟中 issue 的探測點開立。從 `down` 恢復為 `up` 或 `degraded` 時，程式留言後關閉對應的 issue；`unknown` 不視為恢復。
+
+若要在 issue 附上狀態頁連結，到儲存庫的 **Settings** → **Secrets and variables** → **Actions** → **Variables**，設定 repo variable `STATUS_PAGE_URL` 為公開頁面網址。未設定時不顯示連結。通知失敗不影響已發布的探測結果。
 
 ## 設定頁面的資料網址
 
@@ -39,10 +52,10 @@ https://raw.githubusercontent.com/<owner>/<repo>/data/status.json
 
 ## 本機測試
 
-在專案資料夾用 Node.js 22 執行測試。測試使用模擬的網路回應：
+在專案資料夾用 Node.js 22 執行測試。探測與通知的測試都使用模擬的網路回應：
 
 ```sh
-node --test
+npm test
 ```
 
 以下指令實際探測範例網址，將結果寫到暫存資料夾：

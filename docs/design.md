@@ -2,7 +2,7 @@
 
 ## 目的
 
-監控使用者的四個主站是否活著、已連續存活多久。結果放在公開的 GitHub Pages 頁面，但不能讓頁面變成現成的攻擊目標清單：頁面、資料檔、Actions log 都不可出現網址、主機名稱或路徑。
+監控 5 個主站是否可用，以及已連續可用多久。結果放在公開的 GitHub Pages 頁面。公開頁面、資料檔、Actions log 和中斷 issue 都不應顯示受監控的網址、主機名稱或路徑。
 
 ## 監控對象
 
@@ -40,10 +40,10 @@
 
 **頁面與 repo 一律不出現網域、網址、站台的真實名稱或用途描述**（例如「部落格」「預約」）。代號與實際站台的對照只存在使用者自己手上與 secret 裡。
 
-公開設定在 `config/sites.json`（只有主站代號、探測點 id、標籤，沒有名稱）。實際網址只放在 repo secret `TARGETS`，格式是探測點 id 對網址的 JSON 物件：
+公開設定在 `config/sites.json`，包含主站代號、探測點 ID、標籤及探測規則。實際探測網址只放在 repo secret `TARGETS`，格式是探測點 ID 對網址的 JSON 物件：
 
 ```json
-{"s01-a":"https://…","s01-b":"https://…"}
+{"s01-a":"https://example.com/","s01-b":"https://example.com/health"}
 ```
 
 ## 架構
@@ -52,6 +52,7 @@
 .github/workflows/probe.yml   每 5 分鐘 + 手動；跑 scripts/probe.mjs，結果推到 data 分支
 .github/workflows/pages.yml   main 的 site/ 變動時部署 GitHub Pages
 scripts/probe.mjs             探測、計算狀態、更新 state，寫出 status.json
+scripts/alert.mjs             資料發布後比對狀態，開立或關閉中斷 issue
 scripts/lib/*.mjs             可測試的純函式
 test/*.test.mjs               node:test 單元測試
 config/sites.json             公開設定
@@ -65,16 +66,22 @@ site/status.sample.json       本機開發用的範例資料
 
 ## 探測規則
 
-每個探測點：
+主站與探測點可各自設定一個選填欄位：
 
-- `fetch`，逾時 10 秒，`redirect: "manual"`（3xx 算成功，回報實際狀態碼），User-Agent 用通用名稱 `uptime-probe`。
-- 失敗時重試一次（間隔 3 秒），兩次都失敗才算中斷，避免網路瞬斷誤報。
-- TLS 憑證剩餘天數：用 `node:tls` 連 443 讀 `valid_to`。讀不到時為 `null`。
+- `degradedMs` 放在主站物件，與 `code`、`probes` 同層。須為正整數，預設 3000 ms。S-05 設為 8000 ms，站下所有探測點都用這個門檻。
+- `anyResponse` 放在探測點物件，與 `id`、`label` 同層。須為布林值，預設 `false`。只有 `s05-o` 設為 `true`。收到低於 500 的 HTTP 狀態碼就視為有回應，4xx 的 `error` 為 `null`。
+
+欄位值不合法時回報 `sites-config` 並以離開碼 1 結束。兩個設定欄位和 HTTP 狀態碼都不發布到 `status.json`。
+
+- `fetch` 逾時為 10 秒，採用 `redirect: "manual"`，不跟隨重新導向。User-Agent 使用 `uptime-probe`。
+- 無回應或收到 5xx 時，等 3 秒重試一次。4xx 不重試。
+- TLS 憑證剩餘天數由 `node:tls` 讀取 `valid_to`。讀不到時為 `null`。
 - 狀態判定：
-  - `down`：連線失敗、逾時、或 HTTP ≥ 500，或 4xx
-  - `degraded`：HTTP 2xx／3xx，但回應 > 3000 ms，或憑證剩餘 < 14 天
-  - `up`：其餘
-- 主站狀態取其探測點中最差者（down > degraded > up）。
+  - `down`：重試後仍無回應或仍為 5xx，或收到 4xx 且未開啟 `anyResponse`。
+  - `degraded`：回應時間大於 `degradedMs`，或憑證剩餘天數小於 14 天。只適用於 2xx、3xx，或開啟 `anyResponse` 時低於 500 的回應。
+  - `up`：有可接受的 HTTP 回應，且未達降級條件。
+  - `unknown`：未提供有效的探測網址。
+- 主站狀態取探測點中最差的已知狀態（`down` > `degraded` > `up`）。全部未知時為 `unknown`。
 
 **不可外洩**：腳本啟動時對每個網址的主機名稱印 `::add-mask::<host>`，之後任何 log、錯誤訊息、status.json 都不得含網址、主機名稱或路徑。錯誤只記類別（`timeout`、`dns`、`tls`、`connect`、`http`）。
 
@@ -120,8 +127,26 @@ site/status.sample.json       本機開發用的範例資料
 - `incidents`：最多保留最近 20 筆，探測點轉為 down 時新增，恢復時填 `endedAt`。
 - 探測腳本讀上一版 `status.json`（從 data 分支取得）作為狀態，算完寫回。
 
+## 中斷通知
+
+`Publish status` 成功後，`scripts/alert.mjs` 讀取探測前留下的上一版與本次結果，不重新抓取 `data` 分支。通知以探測點為單位，比對這兩份資料：
+
+| 轉換 | 動作 |
+|---|---|
+| 非 `down` → `down` | 沒有開啟中的對應 issue 才開立。 |
+| `down` → `up` 或 `degraded` | 有對應 issue 時先留言恢復時間，再關閉。 |
+| 其他情況 | 不變更 issue。`unknown` 不代表恢復。 |
+
+第一次執行或找不到上一版檔案時，只為目前 `down` 且沒有開啟中 issue 的探測點開立通知，不關閉任何 issue。若上一版存在但無法讀取或解析，通知會回報設定錯誤，不當作首次執行。
+
+程式分頁查詢加上 `outage` 標籤的開啟中 issue，排除 pull request，再用內文的 `<!-- uptime-probe-id: s05-o -->` 標記比對探測點。issue 標題使用 `{主站代號}·{探測點標籤} 中斷`（例如 `S-05·O 中斷`），不拿標題當識別依據。開立前若找不到標籤會建立 `outage`；如果 API 回報已存在，仍可開立。
+
+開立通知只帶代號、錯誤類別與台灣時間（UTC+8）。若要加上連結，設定 repo variable `STATUS_PAGE_URL` 為公開頁面網址；未設定時省略該行。送出前會檢查標題、內文及留言，除了獨立的狀態頁連結欄位，不允許出現網址或網域。
+
+工作流程使用 Actions 內建 token，保留 `contents: write` 發布資料，另加 `issues: write` 管理 issue。通知步驟設為 `continue-on-error: true`，失敗只記錄錯誤代碼，不改動已發布的資料。程式只處理本次比對得到的轉換，不補送先前失敗的通知。
+
 ## 非目標
 
-- 即時告警與通知（之後另議）
+- 即時告警（通知隨探測週期執行）
 - 登入保護
 - 多地點探測

@@ -25,6 +25,7 @@
     },
     {
       "code": "S-05",
+      "degradedMs": 8000,
       "probes": [
         { "id": "s05-a", "label": "A" },
         { "id": "s05-b", "label": "B" },
@@ -40,7 +41,7 @@
         { "id": "s05-l", "label": "L" },
         { "id": "s05-m", "label": "M" },
         { "id": "s05-n", "label": "N" },
-        { "id": "s05-o", "label": "O" },
+        { "id": "s05-o", "label": "O", "anyResponse": true },
         { "id": "s05-p", "label": "P" },
         { "id": "s05-q", "label": "Q" },
         { "id": "s05-r", "label": "R" },

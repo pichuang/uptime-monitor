@@ -64,7 +64,9 @@ async function attempt(url, fetchImpl, monotonicNow) {
   return { httpStatus, responseMs, error: httpStatus >= 400 ? 'http' : null };
 }
 
-export async function inspectTarget(url, { fetchImpl, readCertificate, now, monotonicNow, sleep }) {
+export async function inspectTarget(url, {
+  fetchImpl, readCertificate, now, monotonicNow, sleep, degradedMs = 3_000, anyResponse = false,
+}) {
   async function checkHttp() {
     const first = await attempt(url, fetchImpl, monotonicNow);
     if (first.httpStatus !== null && first.httpStatus < 500) return first;
@@ -82,9 +84,11 @@ export async function inspectTarget(url, { fetchImpl, readCertificate, now, mono
   }
 
   const [http, certDays] = await Promise.all([checkHttp(), checkCert()]);
-  const { httpStatus, responseMs, error } = http;
-  const degraded = httpStatus >= 200 && httpStatus < 400 &&
-    (responseMs > 3_000 || (certDays !== null && certDays < 14));
+  const { httpStatus, responseMs, error: httpError } = http;
+  const acceptedResponse = anyResponse && httpStatus !== null && httpStatus < 500;
+  const error = acceptedResponse ? null : httpError;
+  const degraded = (acceptedResponse || (httpStatus >= 200 && httpStatus < 400)) &&
+    (responseMs > degradedMs || (certDays !== null && certDays < 14));
   const status = error ? 'down' : degraded ? 'degraded' : 'up';
   return { status, httpStatus, responseMs, error, certDays };
 }
