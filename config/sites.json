@@ -11,7 +11,8 @@
     {
       "code": "S-02",
       "probes": [
-        { "id": "s02-a", "label": "A" }
+        { "id": "s02-a", "label": "A" },
+        { "id": "s02-b", "label": "B" }
       ]
     },
     {
