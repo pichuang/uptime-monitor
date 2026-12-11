@@ -110,12 +110,13 @@ test('2xx bodies must include every keyword verbatim and use the retry result', 
   }
 });
 
-test('redirects and HTTP errors never read their body even with expect', async () => {
-  for (const [httpStatus, anyResponse, status, error, count] of [
-    [302, false, 'up', null, 1],
-    [404, false, 'down', 'http', 1],
-    [404, true, 'up', null, 1],
-    [503, false, 'down', 'http', 2],
+test('probes without expect, redirects and HTTP errors cancel without reading the body', async () => {
+  for (const [httpStatus, expect, anyResponse, status, error, count] of [
+    [200, undefined, false, 'up', null, 1],
+    [302, ['Welcome'], false, 'up', null, 1],
+    [404, ['Welcome'], false, 'down', 'http', 1],
+    [404, ['Welcome'], true, 'up', null, 1],
+    [503, ['Welcome'], false, 'down', 'http', 2],
   ]) {
     let reads = 0;
     let cancellations = 0;
@@ -128,7 +129,7 @@ test('redirects and HTTP errors never read their body even with expect', async (
         cancel() { cancellations++; },
       }, { highWaterMark: 0 }), { status: httpStatus }),
     }));
-    const { calls, waits, result } = fakeProbe(attempts, null, { expect: ['Welcome'], anyResponse });
+    const { calls, waits, result } = fakeProbe(attempts, null, { expect, anyResponse });
     assert.deepEqual(await result, { status, httpStatus, responseMs: 50, error, certDays: null });
     assert.equal(calls.length, count);
     assert.deepEqual(waits, count === 2 ? [3_000] : []);
@@ -136,6 +137,27 @@ test('redirects and HTTP errors never read their body even with expect', async (
     assert.equal(cancellations, count);
     assert.ok(calls.every(({ options }) => options.redirect === 'manual'));
   }
+});
+
+test('keywords spanning chunks are found and unread chunks are canceled once all match', async () => {
+  const chunks = ['one W', 'el', 'come and Fix', 'ture', 'unused'];
+  const encoder = new TextEncoder();
+  let reads = 0;
+  let canceled = false;
+  const response = new Response(new ReadableStream({
+    pull(controller) {
+      if (reads === chunks.length) controller.close();
+      else controller.enqueue(encoder.encode(chunks[reads++]));
+    },
+    cancel() { canceled = true; },
+  }, { highWaterMark: 0 }));
+  const { calls, result } = fakeProbe([{ response }], null, { expect: ['Welcome', 'Fixture'] });
+  assert.deepEqual(await result, {
+    status: 'up', httpStatus: 200, responseMs: 50, error: null, certDays: null,
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(reads, 4);
+  assert.equal(canceled, true);
 });
 
 test('content matching stops and cancels at the first 2 MB of bytes', async () => {
@@ -171,15 +193,13 @@ test('content matching stops and cancels at the first 2 MB of bytes', async () =
 test('UTF-8 matching tolerates invalid bytes and joins characters split across chunks', async () => {
   const keyword = '範例關鍵字';
   const bytes = new TextEncoder().encode(keyword);
+  const chunks = [Uint8Array.of(0xff, bytes[0]), bytes.subarray(1)];
   let time = 0;
   const response = new Response(new ReadableStream({
-    start(controller) {
-      controller.enqueue(Uint8Array.of(0xff, bytes[0]));
-      controller.enqueue(bytes.subarray(1));
-    },
     pull(controller) {
-      time = 400;
-      controller.close();
+      time += 200;
+      if (chunks.length) controller.enqueue(chunks.shift());
+      else controller.close();
     },
   }, { highWaterMark: 0 }));
   const { calls, result } = fakeProbe([{ response }], null, {
@@ -201,7 +221,7 @@ test('errors while reading the body are classified and retried as network failur
         pull(controller) { controller.error(error); },
       }, { highWaterMark: 0 })),
     }));
-    const { calls, waits, result } = fakeProbe(attempts, null, { expect: ['Welcome'] });
+    const { calls, waits, result } = fakeProbe(attempts, null, { expect: ['Welcome', 'Fixture'] });
     assert.deepEqual(await result, {
       status: 'down', httpStatus: null, responseMs: null, error: category, certDays: null,
     });
@@ -476,26 +496,27 @@ test('malformed TARGETS objects affect only their own probes and make no network
   }
 });
 
-test('Actions masks configured values first and starts probes concurrently', async (t) => {
+test('Actions masks configured values first and starts probes within and across groups concurrently', async (t) => {
   const outPath = join(await workspace(t), 'status.json');
   const urlWithPercent = `${secret}%0A`;
   const seen = [];
   const masks = [
     '::add-mask::probe.example.com', `::add-mask::${secret}%250A`,
+    '::add-mask::example.com', '::add-mask::https://example.com/fixture',
     '::add-mask::example.com', '::add-mask::https://example.com/',
   ];
   let release;
   let announce;
-  const bothStarted = new Promise((resolve) => { announce = resolve; });
+  const allStarted = new Promise((resolve) => { announce = resolve; });
   const waiting = new Promise((resolve) => { release = resolve; });
   const execution = run({
     env: { GITHUB_ACTIONS: 'true' },
-    targets: { 's01-a': urlWithPercent, 's02-a': 'https://example.com/' },
+    targets: { 's01-a': urlWithPercent, 's01-b': 'https://example.com/fixture', 's02-a': 'https://example.com/' },
     outPath,
     stdout: (line) => seen.push(line),
     fetchImpl: async () => {
       seen.push('fetch');
-      if (seen.filter((line) => line === 'fetch').length === 2) announce();
+      if (seen.filter((line) => line === 'fetch').length === 3) announce();
       await waiting;
       return { status: 200 };
     },
@@ -503,17 +524,78 @@ test('Actions masks configured values first and starts probes concurrently', asy
   let timer;
   try {
     await Promise.race([
-      bothStarted,
+      allStarted,
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('Probe requests did not overlap')), 1_000);
       }),
     ]);
-    assert.deepEqual(seen, [...masks, 'fetch', 'fetch']);
+    assert.deepEqual(seen, [...masks, 'fetch', 'fetch', 'fetch']);
   } finally {
     clearTimeout(timer);
     release();
     assert.equal(await execution.result, 0);
   }
+});
+
+test('the total deadline publishes completed probes and interrupts unfinished work', { timeout: 1_000 }, async (t) => {
+  const dir = await workspace(t);
+  const outPath = join(dir, 'status.json');
+  const bookingPath = join(dir, 'booking.json');
+  const targets = {
+    's01-a': 'https://example.com/completed',
+    's01-b': 'https://example.com/blocked-fetch',
+    's01-c': 'https://example.com/blocked-certificate',
+    's03-a': 'https://example.com/waiting-to-retry',
+  };
+  const fetchSignals = [];
+  let certificateSignal;
+  let bookingSignal;
+  let retryInterrupted = false;
+  const never = new Promise(() => {});
+  const execution = run({
+    targets,
+    outPath,
+    env: { BOOKING_STATUS: bookingPath },
+    deadlineMs: 30,
+    fetchImpl: async (url, { signal }) => {
+      fetchSignals.push([url, signal]);
+      if (url === targets['s01-b']) return never;
+      return { status: url === targets['s03-a'] ? 503 : 200 };
+    },
+    readCertificate: async (url, _now, signal) => {
+      if (url.href !== targets['s01-c']) return 30;
+      certificateSignal = signal;
+      return never;
+    },
+    readFile: (path, options) => {
+      if (path !== bookingPath) return readFile(path, options);
+      bookingSignal = options.signal;
+      return never;
+    },
+    sleep: async (_ms, _value, { signal }) => {
+      await new Promise((resolve) => {
+        signal.addEventListener('abort', () => { retryInterrupted = true; resolve(); }, { once: true });
+      });
+    },
+  });
+  assert.equal(await execution.result, 0);
+  const { groups } = await readSnapshot(outPath);
+  const probes = groups.flatMap(({ probes }) => probes);
+  const probe = (id) => probes.find((entry) => entry.id === id);
+  assert.equal(probe('s01-a').status, 'up');
+  assert.equal(probe('s01-a').certDays, 30);
+  assert.equal(probe('s01-c').status, 'up');
+  assert.equal(probe('s01-c').certDays, null);
+  assert.deepEqual([probe('s02-c').status, probe('s02-c').error], ['unknown', 'stale']);
+  for (const id of ['s01-b', 's03-a']) {
+    const { status, error, responseMs, certDays } = probe(id);
+    assert.deepEqual([status, error, responseMs, certDays], ['down', 'timeout', null, 30]);
+  }
+  assert.deepEqual(fetchSignals.map(([url]) => url), Object.values(targets));
+  assert.ok(fetchSignals.find(([url]) => url === targets['s01-b'])[1].aborted);
+  assert.ok(certificateSignal.aborted);
+  assert.ok(bookingSignal.aborted);
+  assert.equal(retryInterrupted, true);
 });
 
 test('bad history is ignored and missing or unwritable output fails with safe diagnostics', async (t) => {

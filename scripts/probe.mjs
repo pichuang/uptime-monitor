@@ -6,6 +6,7 @@ import { isHistory, updateState } from './lib/state.mjs';
 
 const SITES_PATH = new URL('../config/sites.json', import.meta.url);
 const ERROR_CATEGORIES = ['config', 'timeout', 'dns', 'tls', 'connect', 'http', 'content', 'synthetic', 'stale'];
+const PROBE_DEADLINE_MS = 25_000;
 
 function escapeCommandValue(value) {
   return value.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
@@ -75,12 +76,12 @@ async function readHistory(path, readFile) {
   return { previous: null, warning: 'previous-invalid' };
 }
 
-async function readBooking(path, readFile, now) {
+async function readBooking(path, readFile, now, signal) {
   const stale = { status: 'unknown', error: 'stale' };
   if (!path) return stale;
   let text;
   try {
-    text = await readFile(path, 'utf8');
+    text = await readFile(path, { encoding: 'utf8', signal });
   } catch {
     return stale;
   }
@@ -141,6 +142,7 @@ export async function main({
   now = () => new Date(),
   monotonicNow = () => performance.now(),
   sleep = delay,
+  deadlineMs = PROBE_DEADLINE_MS,
   stdout = console.log,
   stderr = console.error,
 } = {}) {
@@ -165,21 +167,37 @@ export async function main({
 
     const sourceIds = new Set(sites.flatMap(({ probes }) => probes.filter(({ source }) => source).map(({ id }) => id)));
     const { targetsById, secrets } = loadTargets(targets, sourceIds, env.GITHUB_ACTIONS === 'true', stdout);
-    const booking = sourceIds.size ? readBooking(env.BOOKING_STATUS, readFile, now) : null;
-    const dependencies = { fetchImpl, readCertificate, now, monotonicNow, sleep };
-    const measures = await Promise.all(sites.map(async ({ code, probes, degradedMs }) => ({
-      code,
-      probes: await Promise.all(probes.map(async ({ id, label, anyResponse, source }) => {
-        if (source === 'booking') return { id, label, responseMs: null, certDays: null, ...await booking };
-        const target = targetsById.get(id);
-        const result = target
-          ? await inspectTarget(target.url, { ...dependencies, degradedMs, anyResponse, expect: target.expect })
-          : { status: 'unknown', httpStatus: null, responseMs: null, error: 'config', certDays: null };
-        // HTTP status codes are not published.
-        const { httpStatus: _httpStatus, ...published } = result;
-        return { id, label, ...published };
-      })),
-    })));
+    const controller = new AbortController();
+    const { signal } = controller;
+    const { promise: deadline, resolve: expire } = Promise.withResolvers();
+    const timer = setTimeout(() => {
+      expire();
+      controller.abort();
+    }, deadlineMs);
+
+    let measures;
+    try {
+      const booking = sourceIds.size ? Promise.race([
+        readBooking(env.BOOKING_STATUS, readFile, now, signal),
+        deadline.then(() => ({ status: 'unknown', error: 'stale' })),
+      ]) : null;
+      const dependencies = { fetchImpl, readCertificate, now, monotonicNow, sleep, signal, deadline };
+      measures = await Promise.all(sites.map(async ({ code, probes, degradedMs }) => ({
+        code,
+        probes: await Promise.all(probes.map(async ({ id, label, anyResponse, source }) => {
+          if (source === 'booking') return { id, label, responseMs: null, certDays: null, ...await booking };
+          const target = targetsById.get(id);
+          const result = target
+            ? await inspectTarget(target.url, { ...dependencies, degradedMs, anyResponse, expect: target.expect })
+            : { status: 'unknown', httpStatus: null, responseMs: null, error: 'config', certDays: null };
+          // HTTP status codes are not published.
+          const { httpStatus: _httpStatus, ...published } = result;
+          return { id, label, ...published };
+        })),
+      })));
+    } finally {
+      clearTimeout(timer);
+    }
 
     const generatedAt = now().toISOString();
     const { groups, incidents } = updateState(measures, previous, generatedAt);

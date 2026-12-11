@@ -16,30 +16,42 @@ const TAIPEI_TIME = new Intl.DateTimeFormat('sv-SE', {
 
 class AlertError extends Error {}
 
-export function planAlerts(previous, current, openIssues) {
+function findAlertCandidates(previous, current) {
   const previousStatuses = new Map((previous?.groups ?? [])
     .flatMap(({ probes }) => probes.map(({ id, status }) => [id, status])));
+  const open = [];
+  const close = [];
+  for (const { code, probes } of current.groups) {
+    for (const probe of probes) {
+      const wasDown = previousStatuses.get(probe.id) === 'down';
+      if (probe.status === 'down' && !wasDown) {
+        open.push({ code, probe });
+      } else if (wasDown && (probe.status === 'up' || probe.status === 'degraded')) {
+        close.push(probe);
+      }
+    }
+  }
+  return { open, close };
+}
+
+function reconcileIssues({ open, close }, openIssues) {
   const issuesByProbe = new Map();
   for (const issue of openIssues) {
     if (Object.hasOwn(issue, 'pull_request')) continue;
     const marker = issue.body?.match(ISSUE_MARKER);
     if (marker && !issuesByProbe.has(marker[1])) issuesByProbe.set(marker[1], issue.number);
   }
-
-  const open = [];
-  const close = [];
-  for (const { code, probes } of current.groups) {
-    for (const probe of probes) {
-      const wasDown = previousStatuses.get(probe.id) === 'down';
+  return {
+    open: open.filter(({ probe }) => !issuesByProbe.has(probe.id)),
+    close: close.flatMap((probe) => {
       const issue = issuesByProbe.get(probe.id);
-      if (probe.status === 'down' && !wasDown && issue === undefined) {
-        open.push({ code, probe });
-      } else if (wasDown && (probe.status === 'up' || probe.status === 'degraded') && issue !== undefined) {
-        close.push({ issue, probe });
-      }
-    }
-  }
-  return { open, close };
+      return issue === undefined ? [] : [{ issue, probe }];
+    }),
+  };
+}
+
+export function planAlerts(previous, current, openIssues) {
+  return reconcileIssues(findAlertCandidates(previous, current), openIssues);
 }
 
 async function readSnapshot(path, readFile, optional = false) {
@@ -190,8 +202,13 @@ export async function main({
       readSnapshot(env.NEW_STATUS, readFile),
       env.PREV_STATUS ? readSnapshot(env.PREV_STATUS, readFile, true) : null,
     ]);
+    const candidates = findAlertCandidates(previous, current);
+    if (candidates.open.length === 0 && candidates.close.length === 0) {
+      stdout('opened 0 closed 0');
+      return 0;
+    }
     const request = githubApi(fetchImpl, apiUrl, repo, token);
-    const { open, close } = planAlerts(previous, current, await listOpenIssues(request));
+    const { open, close } = reconcileIssues(candidates, await listOpenIssues(request));
     const issues = open.map((action) => issuePayload(action, current.generatedAt, env.STATUS_PAGE_URL, token));
     const recoveries = close.map(({ issue, probe }) => {
       const body = `恢復時間：${timeInTaiwan(probe.lastCheckedAt ?? current.generatedAt)}`;

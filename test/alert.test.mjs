@@ -154,6 +154,18 @@ test('only recovery from down comments and closes, including recovery to degrade
   }
 });
 
+test('no alert candidates means no API calls', async () => {
+  const previous = snapshot({ A: 'up', B: 'down', C: 'down', D: 'down' });
+  const current = snapshot({ A: 'degraded', B: 'down', C: 'unknown' });
+  current.groups[0].probes.find(({ label }) => label === 'C').error = 'stale';
+  for (const snapshots of [{ previous, current }, { current: snapshot({ A: 'up', B: 'unknown' }) }]) {
+    const { code, requests, stderr } = await run(snapshots);
+    assert.equal(code, 0);
+    assert.deepEqual(requests, []);
+    assert.deepEqual(stderr, []);
+  }
+});
+
 test('without previous status, only uncovered down probes open issues; PR markers are ignored', async () => {
   const page = 'https://example.com/status';
   const { code, requests } = await run({

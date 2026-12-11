@@ -23,7 +23,7 @@ GitHub Pages 提供 `site/index.html`，由瀏覽器讀取 `data` 分支的資�
 
 依 `config/sites.json` 補齊 HTTPS 探測點的 ID。物件只接受 `url` 和選填的 `expect`。`expect` 若有設定，須為至少含一個非空字串的陣列。未設定或格式不合法的 HTTPS 探測點顯示 `unknown`，不發出請求。
 
-有 `expect` 時，只比對 2xx 回應內文的前 2 MB，區分大小寫。所有關鍵字都要出現；重試後仍缺漏時判為 `down`，錯誤類別為 `content`。`anyResponse` 只影響 4xx，不會略過內容比對。
+有 `expect` 時，逐塊比對 2xx 回應內文的前 2 MB，區分大小寫。找齊關鍵字就停止讀取；重試後仍缺漏時判為 `down`，錯誤類別為 `content`。`anyResponse` 只影響 4xx，不會略過內容比對。
 
 實際網址和關鍵字只放在 secret。關鍵字請選不會出現在輸出 JSON 的獨特字詞，避免使用 `up`、`down`、`error`、`status`、`label` 等欄位名或狀態值。外洩檢查不分大小寫；只要輸出 JSON 含有任一關鍵字，整次探測就會以 `leak-check` 中止，不發布新資料。
 
