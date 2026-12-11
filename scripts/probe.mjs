@@ -5,13 +5,13 @@ import { inspectTarget, readCertDays } from './lib/network.mjs';
 import { isHistory, updateState } from './lib/state.mjs';
 
 const SITES_PATH = new URL('../config/sites.json', import.meta.url);
-const ERROR_CATEGORIES = ['config', 'timeout', 'dns', 'tls', 'connect', 'http', 'content'];
+const ERROR_CATEGORIES = ['config', 'timeout', 'dns', 'tls', 'connect', 'http', 'content', 'synthetic', 'stale'];
 
 function escapeCommandValue(value) {
   return value.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
 }
 
-function loadTargets(targets, mask, stdout) {
+function loadTargets(targets, sourceIds, mask, stdout) {
   let values = targets;
   if (typeof targets === 'string') {
     try {
@@ -25,6 +25,7 @@ function loadTargets(targets, mask, stdout) {
   const secrets = new Set();
   if (!values || typeof values !== 'object' || Array.isArray(values)) return { targetsById, secrets };
   for (const [id, value] of Object.entries(values)) {
+    if (sourceIds.has(id)) continue;
     const legacy = typeof value === 'string';
     const target = legacy ? { url: value } : value;
     if (!target || typeof target !== 'object' || Array.isArray(target)) continue;
@@ -74,13 +75,46 @@ async function readHistory(path, readFile) {
   return { previous: null, warning: 'previous-invalid' };
 }
 
+async function readBooking(path, readFile, now) {
+  const stale = { status: 'unknown', error: 'stale' };
+  if (!path) return stale;
+  let text;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch {
+    return stale;
+  }
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    if (error instanceof SyntaxError) return stale;
+    throw error;
+  }
+  if (value?.schema !== 1 || (value.status !== 'up' && value.status !== 'down') ||
+    Object.keys(value).length !== 3 || typeof value.checkedAt !== 'string') return stale;
+
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d+)?(?:Z|\+00:00)$/.exec(value.checkedAt);
+  if (!match) return stale;
+  const timestamp = new Date(value.checkedAt);
+  // Date can normalize out-of-range calendar dates instead of rejecting them.
+  if (!Number.isFinite(timestamp.getTime()) || timestamp.toISOString().slice(0, 19) !== match[1]) return stale;
+  const ageMs = now().getTime() - timestamp.getTime();
+  if (ageMs < -5 * 60_000) return stale;
+
+  const lastCheckedAt = match[2] ? timestamp.toISOString() : `${match[1]}Z`;
+  if (ageMs > 75 * 60_000) return { ...stale, lastCheckedAt };
+  return { status: value.status, error: value.status === 'down' ? 'synthetic' : null, lastCheckedAt };
+}
+
 function validSites(sites) {
   return Array.isArray(sites) && sites.every((site) =>
     typeof site?.code === 'string' &&
     (!Object.hasOwn(site, 'degradedMs') || (Number.isInteger(site.degradedMs) && site.degradedMs > 0)) &&
     Array.isArray(site.probes) && site.probes.every((probe) =>
       typeof probe?.id === 'string' && typeof probe.label === 'string' &&
-      (!Object.hasOwn(probe, 'anyResponse') || typeof probe.anyResponse === 'boolean')));
+      (!Object.hasOwn(probe, 'anyResponse') || typeof probe.anyResponse === 'boolean') &&
+      (!Object.hasOwn(probe, 'source') || probe.source === 'booking')));
 }
 
 function summarize(groups, durationMs, stdout) {
@@ -111,7 +145,6 @@ export async function main({
   stderr = console.error,
 } = {}) {
   try {
-    const { targetsById, secrets } = loadTargets(targets, env.GITHUB_ACTIONS === 'true', stdout);
     if (!outPath) {
       stderr('output-config');
       return 1;
@@ -130,10 +163,14 @@ export async function main({
       return 1;
     }
 
+    const sourceIds = new Set(sites.flatMap(({ probes }) => probes.filter(({ source }) => source).map(({ id }) => id)));
+    const { targetsById, secrets } = loadTargets(targets, sourceIds, env.GITHUB_ACTIONS === 'true', stdout);
+    const booking = sourceIds.size ? readBooking(env.BOOKING_STATUS, readFile, now) : null;
     const dependencies = { fetchImpl, readCertificate, now, monotonicNow, sleep };
     const measures = await Promise.all(sites.map(async ({ code, probes, degradedMs }) => ({
       code,
-      probes: await Promise.all(probes.map(async ({ id, label, anyResponse }) => {
+      probes: await Promise.all(probes.map(async ({ id, label, anyResponse, source }) => {
+        if (source === 'booking') return { id, label, responseMs: null, certDays: null, ...await booking };
         const target = targetsById.get(id);
         const result = target
           ? await inspectTarget(target.url, { ...dependencies, degradedMs, anyResponse, expect: target.expect })

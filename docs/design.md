@@ -6,13 +6,14 @@
 
 ## 監控對象
 
-| 主站代號 | 探測點 id | 頁面標籤 |
+| 主站代號 | 探測點 id | 頁面標籤／說明 |
 |---|---|---|
 | S-01 | s01-a | A |
 | S-01 | s01-b | B |
 | S-01 | s01-c | C |
 | S-02 | s02-a | A |
 | S-02 | s02-b | B |
+| S-02 | s02-c | C（外部合成監控） |
 | S-03 | s03-a | A |
 | S-04 | s04-a | A |
 | S-05 | s05-a | A |
@@ -38,7 +39,7 @@
 
 主站另有中文代號，頁面的主站列會顯示：S-01 飛機、S-02 順流、S-03 大銘、S-04 黑空、S-05 無名。這些也是代號，不是站台名稱。
 
-**頁面與 repo 一律不出現網域、網址、站台的真實名稱或用途描述**（例如「部落格」「預約」）。代號與實際站台的對照只存在使用者自己手上與 secret 裡。
+**頁面與 repo 一律不出現受監控站台的網域、網址、真實名稱或用途描述**。代號與實際站台的對照只存在使用者自己手上與 secret 裡。
 
 公開設定在 `config/sites.json`，包含主站代號、探測點 ID、標籤及探測規則。實際探測網址和內容關鍵字只放在 repo secret `TARGETS`，格式是探測點 ID 對設定的 JSON 物件：
 
@@ -66,17 +67,19 @@ site/status.sample.json       本機開發用的範例資料
 ```
 
 - **資料分支 `data`**：只放 `status.json`。每次探測後以單一 orphan commit 強制推送（`git push --force`），避免每 5 分鐘一個 commit 讓 main 歷史膨脹。
+- **外部合成監控分支 `booking`**：Probe 讀取該分支的 `booking.json`，並以 `BOOKING_STATUS` 傳入暫存檔路徑。分支不存在時略過；查詢或抓取失敗時記錄警告，其他探測點照常執行。
 - **頁面讀資料**：`site/index.html` 的 `<meta name="status-url">` 指向 `https://raw.githubusercontent.com/<owner>/<repo>/data/status.json`。raw 有約 5 分鐘快取，跟探測週期相當。meta 為空或讀取失敗時退回 `./status.sample.json`，並在頁面顯示「示範資料」。
 - **為什麼不每次部署 Pages**：Pages 部署有每小時次數的軟性上限，每 5 分鐘部署一次會超過。
 
 ## 探測規則
 
-主站與探測點可各自設定一個選填欄位：
+主站與探測點支援下列選填欄位：
 
 - `degradedMs` 放在主站物件，與 `code`、`probes` 同層。須為正整數，預設 3000 ms。S-05 設為 8000 ms，站下所有探測點都用這個門檻。
 - `anyResponse` 放在探測點物件，與 `id`、`label` 同層。須為布林值，預設 `false`。只有 `s05-o` 設為 `true`。開啟時接受 4xx，`error` 為 `null`；內容比對不受影響。
+- `source` 放在探測點物件，與 `id`、`label` 同層。目前只接受 `"booking"`。這類探測點不讀取對應的 `TARGETS` 設定，也不進行 HTTP 或 TLS 探測。
 
-欄位值不合法時回報 `sites-config` 並以離開碼 1 結束。兩個設定欄位和 HTTP 狀態碼都不發布到 `status.json`。
+欄位值不合法時回報 `sites-config` 並以離開碼 1 結束。這些設定欄位和 HTTP 狀態碼都不發布到 `status.json`。
 
 - `fetch` 逾時為 10 秒，包含讀取內文。採用 `redirect: "manual"`，不跟隨重新導向。User-Agent 使用 `uptime-probe`。
 - 有 `expect` 且收到 2xx（200 至 299）時才讀取內文；3xx、4xx、5xx 沿用原本的 HTTP 判定。只比對前 2 MB（2,097,152 位元組），達上限即停止讀取並取消串流。內文以 UTF-8 解碼，無效位元組以替代字元表示。用 `includes` 逐一比對關鍵字，區分大小寫。
@@ -89,11 +92,23 @@ site/status.sample.json       本機開發用的範例資料
 | `down` | 重試後仍無回應、仍為 5xx 或仍缺少任一關鍵字，或收到 4xx 且未開啟 `anyResponse`。 |
 | `degraded` | 有可接受的回應，但回應時間大於 `degradedMs` 或憑證剩餘天數小於 14 天。 |
 | `up` | 有可接受的回應，且未達降級條件。 |
-| `unknown` | 未提供有效的探測設定。 |
+| `unknown` | 未提供有效的探測設定，或沒有可用的外部合成監控結果。 |
 
 主站狀態取探測點中最差的已知狀態（`down` > `degraded` > `up`）。全部未知時為 `unknown`。
 
-**不可外洩**：腳本在 GitHub Actions 啟動時，用 `::add-mask::` 遮罩主機名稱、網址和每個關鍵字。輸出 `status.json` 前，以不分大小寫的方式檢查 JSON 是否含主機名稱或關鍵字。若有，回報 `leak-check` 並以離開碼 1 結束，不寫入新檔案。診斷只記錯誤類別（`config`、`timeout`、`dns`、`tls`、`connect`、`http`、`content`），不輸出秘密值或內文。
+**不可外洩**：腳本在 GitHub Actions 啟動時，用 `::add-mask::` 遮罩主機名稱、網址和每個關鍵字。輸出 `status.json` 前，以不分大小寫的方式檢查 JSON 是否含主機名稱或關鍵字。若有，回報 `leak-check` 並以離開碼 1 結束，不寫入新檔案。診斷只記錯誤類別（`config`、`timeout`、`dns`、`tls`、`connect`、`http`、`content`、`synthetic`、`stale`），不輸出秘密值或內文。
+
+### 外部合成監控
+
+`booking.json` 只含 `schema`、`status` 和 `checkedAt`。`schema` 必須為 `1`，`status` 只接受 `up` 或 `down`，`checkedAt` 須為 ISO 8601 UTC 時間。
+
+```json
+{"schema":1,"status":"down","checkedAt":"2026-12-11T04:59:01Z"}
+```
+
+當結果距今不超過 75 分鐘，且不比現在晚超過 5 分鐘時，S-02·C 沿用檔案內的狀態。`down` 以 `synthetic` 為錯誤類別，照常比對狀態並通知。檔案缺漏、無法讀取、格式錯誤，或時間超出範圍時，判為 `unknown`，錯誤類別為 `stale`，不開立或關閉 issue。
+
+`responseMs` 和 `certDays` 一律為 `null`。`lastCheckedAt` 記錄來源的 `checkedAt`，包括格式正確但已過期的結果。沒有可用時間時保留上一版的 `lastCheckedAt`。有效結果按 Probe 的執行時間計入每日統計，同一份來源結果可重複計入。
 
 ## status.json 格式（頁面與探測腳本共同遵守）
 

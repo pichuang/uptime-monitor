@@ -41,10 +41,32 @@ jobs:
             exit 1
           fi
 
+      - name: Fetch external synthetic status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git"
+          lookup=0
+          git ls-remote --exit-code "$remote" refs/heads/booking >/dev/null 2>&1 || lookup=$?
+          case "$lookup" in
+            0)
+              staging="$RUNNER_TEMP/uptime-booking.json.tmp"
+              if ! git fetch --quiet --depth=1 --no-tags "$remote" refs/heads/booking 2>/dev/null ||
+                 ! git show FETCH_HEAD:booking.json 2>/dev/null > "$staging" ||
+                 ! mv -- "$staging" "$RUNNER_TEMP/uptime-booking.json" 2>/dev/null; then
+                echo '::warning::booking-fetch'
+              fi
+              ;;
+            2) ;;
+            *) echo '::warning::booking-lookup' ;;
+          esac
+
       - name: Probe
         env:
           TARGETS: ${{ secrets.TARGETS }}
           PREV_STATUS: ${{ runner.temp }}/uptime-previous.json
+          BOOKING_STATUS: ${{ runner.temp }}/uptime-booking.json
           OUT_STATUS: ${{ runner.temp }}/uptime-status.json
         run: node scripts/probe.mjs
 

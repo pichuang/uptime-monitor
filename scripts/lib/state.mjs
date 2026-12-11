@@ -91,7 +91,7 @@ export function updateState(measuredGroups, previous, checkedAt) {
       if (status === 'unknown') {
         return {
           ...probe,
-          lastCheckedAt: past?.lastCheckedAt ?? null,
+          lastCheckedAt: probe.lastCheckedAt ?? past?.lastCheckedAt ?? null,
           upSince: past?.upSince ?? null,
           downSince: past?.downSince ?? null,
           availability: past?.availability ?? availabilityFor(daily, timestamp),
@@ -112,7 +112,7 @@ export function updateState(measuredGroups, previous, checkedAt) {
       const updatedDaily = updateDaily(daily, status, timestamp);
       return {
         ...probe,
-        lastCheckedAt: checkedAt,
+        lastCheckedAt: probe.lastCheckedAt ?? checkedAt,
         upSince: down ? null : wasDown ? checkedAt : (past?.upSince ?? checkedAt),
         downSince: down ? (wasDown ? past.downSince : checkedAt) : null,
         availability: availabilityFor(updatedDaily, timestamp),

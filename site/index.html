@@ -489,7 +489,7 @@
     const $ = (id) => document.getElementById(id);
     const statusNames = { up: "正常", degraded: "降級", down: "中斷", unknown: "未知", nodata: "無資料" };
     const severity = ["up", "unknown", "degraded", "down"];
-    const labelsByGroup = new Map([["S-01", "ABC"], ["S-02", "AB"], ["S-03", "A"], ["S-04", "A"], ["S-05", "ABCDEFGHIJKLMNOPQRST"]]);
+    const labelsByGroup = new Map([["S-01", "ABC"], ["S-02", "ABC"], ["S-03", "A"], ["S-04", "A"], ["S-05", "ABCDEFGHIJKLMNOPQRST"]]);
     const groupNames = new Map([["S-01", "飛機"], ["S-02", "順流"], ["S-03", "大銘"], ["S-04", "黑空"], ["S-05", "無名"]]);
     // Sample 24h availability approximates the window with the two latest Taiwan calendar days.
     const windows = ["24h", "7d", "30d", "90d"];

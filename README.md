@@ -2,7 +2,7 @@
 
 ## 用途
 
-監控 5 個主站、共 27 個 HTTPS 探測點，記錄目前狀態、連續存活時間與近期中斷。公開頁面和資料只用代號，不公開受監控的網址。
+監控 5 個主站，包含 27 個 HTTPS 探測點及 1 個外部合成監控探測點，記錄目前狀態、連續存活時間與近期中斷。公開頁面和資料只用代號，不公開受監控的網址。
 
 ## 架構
 
@@ -21,7 +21,7 @@ GitHub Pages 提供 `site/index.html`，由瀏覽器讀取 `data` 分支的資�
 }
 ```
 
-依 `config/sites.json` 補齊要監控的 ID。物件只接受 `url` 和選填的 `expect`。`expect` 若有設定，須為至少含一個非空字串的陣列。未設定或格式不合法的探測點顯示 `unknown`，不發出請求。
+依 `config/sites.json` 補齊 HTTPS 探測點的 ID。物件只接受 `url` 和選填的 `expect`。`expect` 若有設定，須為至少含一個非空字串的陣列。未設定或格式不合法的 HTTPS 探測點顯示 `unknown`，不發出請求。
 
 有 `expect` 時，只比對 2xx 回應內文的前 2 MB，區分大小寫。所有關鍵字都要出現；重試後仍缺漏時判為 `down`，錯誤類別為 `content`。`anyResponse` 只影響 4xx，不會略過內容比對。
 
@@ -31,8 +31,25 @@ GitHub Pages 提供 `site/index.html`，由瀏覽器讀取 `data` 分支的資�
 
 - 在 `config/sites.json` 的主站物件中設定 `degradedMs`（與 `code`、`probes` 同層）。單位是毫秒，須為正整數。回應超過門檻時判為 `degraded`。目前只有 S-05 設為 8000 ms，其餘主站沿用預設的 3000 ms。
 - 在探測點物件中設定 `anyResponse: true`，可把 4xx 視為有回應。目前僅 `s05-o` 開啟。回應過慢或憑證剩不到 14 天仍會判為 `degraded`；5xx 或無回應仍會重試一次，重試失敗才判為 `down`。
+- 探測點的 `source` 目前只接受 `"booking"`。有此欄位的探測點不需要 `TARGETS` 設定，也不發出 HTTP 探測請求。
 
-兩個欄位都可省略。填入不合法的值時，探測會以 `sites-config` 結束，不發布新資料。
+以上欄位都可省略。填入不合法的值時，探測會以 `sites-config` 結束，不發布新資料。
+
+## 外部合成監控
+
+| 探測點 | 結果來源 | `source` |
+|---|---|---|
+| S-02·C | 外部合成監控 | `booking` |
+
+Probe 從 `booking` 分支讀取 `booking.json`。檔案格式如下，`status` 只接受 `up` 或 `down`，`checkedAt` 須為 ISO 8601 UTC 時間：
+
+```json
+{"schema":1,"status":"up","checkedAt":"2026-12-11T04:59:01Z"}
+```
+
+75 分鐘內的結果沿用檔案內的狀態；`down` 的錯誤類別是 `synthetic`。檔案缺漏、格式錯誤、超過 75 分鐘，或時間比現在晚超過 5 分鐘時，判為 `unknown`，錯誤類別是 `stale`，不觸發中斷通知。
+
+本機執行時，用 `BOOKING_STATUS` 指定結果檔。未指定時，S-02·C 會顯示 `unknown`。
 
 ## 接收中斷通知
 

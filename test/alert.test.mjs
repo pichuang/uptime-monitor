@@ -107,6 +107,21 @@ test('an outage caused by missing content publishes the content category', async
   assert.match(requests[2].body.body, /^錯誤類別：content$/m);
 });
 
+test('an external synthetic outage opens an issue with the synthetic category', async () => {
+  const current = {
+    generatedAt,
+    groups: [{
+      code: 'S-02',
+      probes: [{ id: 's02-c', label: 'C', status: 'down', error: 'synthetic', lastCheckedAt: generatedAt }],
+    }],
+  };
+  const { code, requests, stderr } = await run({ current, replies: [[200, []], [200], [201]] });
+  assert.equal(code, 0);
+  assert.deepEqual(stderr, []);
+  assert.equal(requests[2].body.title, 'S-02·C 中斷');
+  assert.match(requests[2].body.body, /^錯誤類別：synthetic$/m);
+});
+
 test('open issues are found by marker across pages, regardless of title', async () => {
   const { code, requests, stderr } = await run({
     previous: snapshot({ O: 'up' }),

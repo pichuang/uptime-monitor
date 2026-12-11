@@ -292,7 +292,7 @@ test('configured exceptions apply only to the intended groups and probes and are
     for (const group of groups) {
       assert.equal(Object.hasOwn(group, 'degradedMs'), false);
     }
-    for (const field of ['httpStatus', 'anyResponse', 'degradedMs']) {
+    for (const field of ['httpStatus', 'anyResponse', 'degradedMs', 'source']) {
       assert.equal(probes.some((probe) => Object.hasOwn(probe, field)), false);
     }
   }
@@ -305,6 +305,7 @@ test('invalid optional settings report sites-config instead of probing or publis
   for (const [key, values] of [
     ['degradedMs', [0, -1, 0.5, '8000', true, null]],
     ['anyResponse', [0, 'true', null, {}]],
+    ['source', ['', 'other', 1, null]],
   ]) {
     for (const value of values) {
       const probe = { id: 's01-a', label: 'A' };
@@ -342,13 +343,13 @@ test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without
     assert.deepEqual(groups.map(({ code }) => code), ['S-01', 'S-02', 'S-03', 'S-04', 'S-05']);
     const probes = groups.flatMap(({ probes }) => probes);
     assert.deepEqual(probes.map(({ id, label }) => `${id}:${label}`),
-      ['s01-a:A', 's01-b:B', 's01-c:C', 's02-a:A', 's02-b:B', 's03-a:A', 's04-a:A',
+      ['s01-a:A', 's01-b:B', 's01-c:C', 's02-a:A', 's02-b:B', 's02-c:C', 's03-a:A', 's04-a:A',
        's05-a:A', 's05-b:B', 's05-c:C', 's05-d:D', 's05-e:E', 's05-f:F', 's05-g:G', 's05-h:H', 's05-i:I', 's05-j:J', 's05-k:K', 's05-l:L', 's05-m:M', 's05-n:N', 's05-o:O', 's05-p:P', 's05-q:Q', 's05-r:R', 's05-s:S', 's05-t:T']);
     assert.equal(fetches, allowed);
     assert.equal(certificates, allowed);
     for (const probe of probes.slice(allowed)) {
       assert.equal(probe.status, 'unknown');
-      assert.equal(probe.error, 'config');
+      assert.equal(probe.error, probe.id === 's02-c' ? 'stale' : 'config');
       assert.equal(probe.lastCheckedAt, null);
       assert.equal('httpStatus' in probe, false);
       assert.equal(probe.responseMs, null);
@@ -357,6 +358,82 @@ test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without
     }
     assert.equal(groups[0].status, allowed === 1 ? 'up' : 'unknown');
   }
+});
+
+test('external synthetic results use only valid and timely booking data', async (t) => {
+  const dir = await workspace(t);
+  const outPath = join(dir, 'status.json');
+  const bookingPath = join(dir, 'booking.json');
+  const checkedAt = '2026-03-01T15:00:00Z';
+  const fixture = { schema: 1, status: 'up', checkedAt };
+  for (const [name, content, status, error, lastCheckedAt] of [
+    ['missing file', null, 'unknown', 'stale', null],
+    ['up', fixture, 'up', null, checkedAt],
+    ['down at 75 minutes', { ...fixture, status: 'down', checkedAt: '2026-03-01T14:45:00Z' },
+      'down', 'synthetic', '2026-03-01T14:45:00Z'],
+    ['expired by one millisecond', { ...fixture, checkedAt: '2026-03-01T14:44:59.999Z' },
+      'unknown', 'stale', '2026-03-01T14:44:59.999Z'],
+    ['future by five minutes', { ...fixture, checkedAt: '2026-03-01T16:05:00+00:00' },
+      'up', null, '2026-03-01T16:05:00Z'],
+    ['future beyond tolerance', { ...fixture, checkedAt: '2026-03-01T16:05:00.001Z' },
+      'unknown', 'stale', null],
+    ['malformed JSON', '{"schema":', 'unknown', 'stale', null],
+    ['wrong schema', { ...fixture, schema: '1' }, 'unknown', 'stale', null],
+    ['invalid status', { ...fixture, status: 'degraded' }, 'unknown', 'stale', null],
+    ['non-ISO time', { ...fixture, checkedAt: '2026-03-01 15:00:00Z' }, 'unknown', 'stale', null],
+    ['non-UTC time', { ...fixture, checkedAt: '2026-03-01T23:00:00+08:00' }, 'unknown', 'stale', null],
+    ['impossible date', { ...fixture, checkedAt: '2026-02-29T15:00:00Z' }, 'unknown', 'stale', null],
+  ]) {
+    await t.test(name, async () => {
+      if (content !== null) await writeFile(bookingPath, typeof content === 'string' ? content : JSON.stringify(content));
+      const execution = run({ outPath, env: { BOOKING_STATUS: bookingPath } });
+      assert.equal(await execution.result, 0);
+      const { groups } = await readSnapshot(outPath);
+      const group = groups.find(({ code }) => code === 'S-02');
+      const probe = group.probes.find(({ id }) => id === 's02-c');
+      assert.equal(group.status, status);
+      assert.deepEqual(probe, {
+        id: 's02-c', label: 'C', status, error, lastCheckedAt, responseMs: null, certDays: null,
+        upSince: status === 'up' ? fixedNow().toISOString() : null,
+        downSince: status === 'down' ? fixedNow().toISOString() : null,
+        availability: Object.fromEntries(['24h', '7d', '30d', '90d'].map((window) =>
+          [window, status === 'unknown' ? null : status === 'up' ? 100 : 0])),
+        daily: status === 'unknown' ? [] : [{
+          date: '2026-03-02', checks: 1, up: Number(status === 'up'), degraded: 0, down: Number(status === 'down'),
+        }],
+      });
+      assert.ok(execution.stdout.some((line) => line.endsWith(
+        `synthetic ${Number(error === 'synthetic')} stale ${Number(error === 'stale')}`)));
+    });
+  }
+});
+
+test('booking bypasses TARGETS and counts the same external result on successive runs', async (t) => {
+  const dir = await workspace(t);
+  const bookingPath = join(dir, 'booking.json');
+  const outPath = join(dir, 'status.json');
+  const checkedAt = '2026-03-01T15:59:00Z';
+  await writeFile(bookingPath, JSON.stringify({ schema: 1, status: 'up', checkedAt }));
+  let fetches = 0;
+  let certificates = 0;
+  const options = {
+    outPath,
+    env: { BOOKING_STATUS: bookingPath },
+    targets: { 's02-c': { url: secret, expect: ['status'] } },
+    fetchImpl: async () => { fetches++; return { status: 200 }; },
+    readCertificate: async () => { certificates++; return null; },
+  };
+  assert.equal(await run(options).result, 0);
+  const next = join(dir, 'next.json');
+  const execution = run({ ...options, prevPath: outPath, outPath: next });
+  assert.equal(await execution.result, 0);
+  assert.deepEqual(execution.stderr, []);
+  const { groups } = await readSnapshot(next);
+  const probe = groups.find(({ code }) => code === 'S-02').probes.find(({ id }) => id === 's02-c');
+  assert.equal(probe.lastCheckedAt, checkedAt);
+  assert.deepEqual(probe.daily, [{ date: '2026-03-02', checks: 2, up: 2, degraded: 0, down: 0 }]);
+  assert.equal(fetches, 0);
+  assert.equal(certificates, 0);
 });
 
 test('malformed TARGETS objects affect only their own probes and make no network calls', async (t) => {
@@ -515,7 +592,7 @@ test('object targets mask each keyword only in Actions and publish only categori
     ] : []);
     if (!env.GITHUB_ACTIONS) assert.deepEqual(masks, []);
     const logs = [...execution.stdout.filter((line) => !line.startsWith('::add-mask::')), ...execution.stderr];
-    assert.ok(logs.includes('config 24 timeout 0 dns 0 tls 0 connect 0 http 0 content 1'));
+    assert.ok(logs.includes('config 24 timeout 0 dns 0 tls 0 connect 0 http 0 content 1 synthetic 0 stale 1'));
     const text = await readFile(outPath, 'utf8');
     for (const keyword of expect) {
       assert.ok(!logs.some((line) => line.includes(keyword)));
