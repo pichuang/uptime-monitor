@@ -1,0 +1,295 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { inspectTarget } from '../scripts/lib/network.mjs';
+import { main } from '../scripts/probe.mjs';
+
+const secret = 'https://secret-host.invalid/path';
+const endpoint = new URL(secret);
+const fixedNow = () => new Date('2026-03-01T16:00:00.000Z');
+const entrypoint = new URL('../scripts/probe.mjs', import.meta.url);
+
+function fakeProbe(attempts, certificate = null) {
+  let time = 0;
+  const calls = [];
+  const waits = [];
+  const dependencies = {
+    fetchImpl: async (url, options) => {
+      const { status, error, ms } = attempts[calls.length];
+      calls.push({ url, options });
+      time += ms ?? 50;
+      if (error !== undefined) throw error;
+      return { status };
+    },
+    readCertificate: async () => certificate,
+    now: fixedNow,
+    monotonicNow: () => time,
+    sleep: async (ms) => { waits.push(ms); },
+  };
+  return { calls, waits, result: inspectTarget(endpoint, dependencies) };
+}
+
+test('HTTP classes, latency boundary and certificate expiry determine status', async (t) => {
+  for (const [httpStatus, ms, certDays, status, error, count] of [
+    [200, 3_000, 14, 'up', null, 1],
+    [204, 50, null, 'up', null, 1],
+    [302, 50, null, 'up', null, 1],
+    [200, 3_001, null, 'degraded', null, 1],
+    [304, 50, 13, 'degraded', null, 1],
+    [200, 50, -1, 'degraded', null, 1],
+    [404, 50, 13, 'down', 'http', 1],
+    [503, 50, null, 'down', 'http', 2],
+  ]) {
+    await t.test(`${httpStatus}, ${ms} ms, cert ${certDays}: ${status}`, async () => {
+      const { calls, waits, result } = fakeProbe(Array(count).fill({ status: httpStatus, ms }), certDays);
+      assert.deepEqual(await result, { status, httpStatus, responseMs: ms, error, certDays });
+      assert.equal(calls.length, count);
+      assert.deepEqual(waits, count === 2 ? [3_000] : []);
+      for (const { url, options } of calls) {
+        assert.equal(url, secret);
+        assert.equal(options.redirect, 'manual');
+        assert.equal(options.headers['User-Agent'], 'uptime-probe');
+        assert.ok(options.signal instanceof AbortSignal);
+      }
+    });
+  }
+});
+
+test('retries network failures and 5xx once; successful retry replaces the failure', async () => {
+  for (const failure of [{ status: 500, ms: 9_000 }, { error: new Error(secret) }]) {
+    const { calls, waits, result } = fakeProbe([failure, { status: 200, ms: 25 }]);
+    assert.deepEqual(await result, {
+      status: 'up', httpStatus: 200, responseMs: 25, error: null, certDays: null,
+    });
+    assert.deepEqual(waits, [3_000]);
+    assert.notEqual(calls[0].options.signal, calls[1].options.signal);
+  }
+});
+
+test('network failures report only the timeout, dns, tls or connect category', async (t) => {
+  const nested = (code) => new TypeError(secret, { cause: Object.assign(new Error(secret), { code }) });
+  for (const [name, error, category] of [
+    ['AbortError', new DOMException(secret, 'AbortError'), 'timeout'],
+    ['TimeoutError', new DOMException(secret, 'TimeoutError'), 'timeout'],
+    ['ENOTFOUND', nested('ENOTFOUND'), 'dns'],
+    ['EAI_AGAIN', nested('EAI_AGAIN'), 'dns'],
+    ['CERT_HAS_EXPIRED', nested('CERT_HAS_EXPIRED'), 'tls'],
+    ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', nested('UNABLE_TO_VERIFY_LEAF_SIGNATURE'), 'tls'],
+    ['SELF_SIGNED', nested('SELF_SIGNED'), 'tls'],
+    ['ERR_TLS_CERT_ALTNAME_INVALID', nested('ERR_TLS_HANDSHAKE_TIMEOUT'), 'tls'],
+    ['ERR_SSL_WRONG_VERSION_NUMBER', nested('ERR_SSL_WRONG_VERSION_NUMBER'), 'tls'],
+    ['ECONNRESET', nested('ECONNRESET'), 'connect'],
+  ]) {
+    await t.test(name, async () => {
+      const { calls, waits, result } = fakeProbe([{ error }, { error }]);
+      assert.deepEqual(await result, {
+        status: 'down', httpStatus: null, responseMs: null, error: category, certDays: null,
+      });
+      assert.equal(calls.length, 2);
+      assert.deepEqual(waits, [3_000]);
+    });
+  }
+});
+
+async function workspace(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'uptime-test-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function run(options) {
+  const stdout = [];
+  const stderr = [];
+  const result = main({
+    env: {},
+    argv: [],
+    fetchImpl: async () => ({ status: 200 }),
+    readCertificate: async () => null,
+    now: fixedNow,
+    monotonicNow: () => 0,
+    sleep: async () => {},
+    stdout: (line) => stdout.push(line),
+    stderr: (line) => stderr.push(line),
+    ...options,
+  });
+  return { result, stdout, stderr };
+}
+
+async function readSnapshot(path) {
+  return JSON.parse(await readFile(path, 'utf8'));
+}
+
+test('missing IDs, non-HTTPS values and non-JSON TARGETS produce unknown without network calls', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  let fetches = 0;
+  let certificates = 0;
+  const options = {
+    outPath,
+    fetchImpl: async () => { fetches++; return { status: 200 }; },
+    readCertificate: async () => { certificates++; return null; },
+  };
+  const partial = JSON.stringify({ 's01-a': secret, 's01-b': 'http://example.com/', 's01-c': 'not a URL' });
+  for (const [targets, allowed] of [[partial, 1], ['{"s01-a": invalid}', 0], ['[]', 0]]) {
+    fetches = 0;
+    certificates = 0;
+    assert.equal(await run({ ...options, targets }).result, 0);
+    const { groups } = await readSnapshot(outPath);
+    assert.deepEqual(groups.map(({ code }) => code), ['S-01', 'S-02', 'S-03', 'S-04']);
+    const probes = groups.flatMap(({ probes }) => probes);
+    assert.deepEqual(probes.map(({ id, label }) => `${id}:${label}`),
+      ['s01-a:A', 's01-b:B', 's01-c:C', 's01-d:D', 's02-a:A', 's02-b:B', 's03-a:A', 's04-a:A']);
+    assert.equal(fetches, allowed);
+    assert.equal(certificates, allowed);
+    for (const probe of probes.slice(allowed)) {
+      assert.equal(probe.status, 'unknown');
+      assert.equal(probe.error, 'config');
+      assert.equal(probe.lastCheckedAt, null);
+      assert.equal(probe.httpStatus, null);
+      assert.equal(probe.responseMs, null);
+      assert.equal(probe.certDays, null);
+      assert.deepEqual(probe.daily, []);
+    }
+    assert.equal(groups[0].status, allowed === 1 ? 'up' : 'unknown');
+  }
+});
+
+test('Actions masks configured values first and starts probes concurrently', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  const urlWithPercent = `${secret}%0A`;
+  const seen = [];
+  const masks = [
+    '::add-mask::secret-host.invalid', `::add-mask::${secret}%250A`,
+    '::add-mask::example.com', '::add-mask::https://example.com/',
+  ];
+  let release;
+  let announce;
+  const bothStarted = new Promise((resolve) => { announce = resolve; });
+  const waiting = new Promise((resolve) => { release = resolve; });
+  const execution = run({
+    env: { GITHUB_ACTIONS: 'true' },
+    targets: { 's01-a': urlWithPercent, 's02-a': 'https://example.com/' },
+    outPath,
+    stdout: (line) => seen.push(line),
+    fetchImpl: async () => {
+      seen.push('fetch');
+      if (seen.filter((line) => line === 'fetch').length === 2) announce();
+      await waiting;
+      return { status: 200 };
+    },
+  });
+  let timer;
+  try {
+    await Promise.race([
+      bothStarted,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Probe requests did not overlap')), 1_000);
+      }),
+    ]);
+    assert.deepEqual(seen, [...masks, 'fetch', 'fetch']);
+  } finally {
+    clearTimeout(timer);
+    release();
+    assert.equal(await execution.result, 0);
+  }
+});
+
+test('bad history is ignored and missing or unwritable output fails with safe diagnostics', async (t) => {
+  const dir = await workspace(t);
+  const prevPath = join(dir, 'secret-host.invalid-previous.json');
+  const outPath = join(dir, 'status.json');
+  const targets = { 's01-a': secret };
+  for (const [text, warning] of [
+    [null, 'previous-missing'],
+    [`invalid history (${secret})`, 'previous-invalid'],
+    ['{"schema":1,"groups":[]}', 'previous-invalid'],
+  ]) {
+    if (text !== null) await writeFile(prevPath, text);
+    const execution = run({ outPath, prevPath, targets });
+    assert.equal(await execution.result, 0);
+    assert.deepEqual(execution.stderr, [warning]);
+    assert.equal((await readSnapshot(outPath)).groups[0].probes[0].upSince, fixedNow().toISOString());
+  }
+  for (const [path, diagnostic] of [[undefined, 'output-config'], [dir, 'output-write']]) {
+    const execution = run({ outPath: path, targets });
+    assert.equal(await execution.result, 1);
+    assert.deepEqual(execution.stdout, []);
+    assert.deepEqual(execution.stderr, [diagnostic]);
+  }
+});
+
+test('leak check runs before writing and reports no values or filenames', async (t) => {
+  const outPath = join(await workspace(t), 'status.json');
+  await writeFile(outPath, 'unchanged');
+  const execution = run({
+    outPath,
+    targets: { 's01-a': secret },
+    env: { GITHUB_RUN_ID: 'SECRET-HOST.INVALID' },
+  });
+  assert.equal(await execution.result, 1);
+  assert.deepEqual(execution.stdout, []);
+  assert.deepEqual(execution.stderr, ['leak-check']);
+  assert.equal(await readFile(outPath, 'utf8'), 'unchanged');
+});
+
+test('actual stdout, stderr and output are sanitized even if rejected fetches contain secrets', async (t) => {
+  const dir = await workspace(t);
+  const outPath = join(dir, 'status.json');
+  const nextPath = join(dir, 'status-next.json');
+  const program = `
+    import { main } from ${JSON.stringify(entrypoint.href)};
+    const dependencies = {
+      fetchImpl: async (url) => {
+        if (url.endsWith('/ok')) return { status: 204 };
+        throw new TypeError(url, { cause: Object.assign(new Error(url), { code: 'ENOTFOUND' }) });
+      },
+      readCertificate: async () => null,
+      sleep: async () => {},
+      monotonicNow: () => 0,
+    };
+    const first = await main({ ...dependencies, now: () => new Date('2026-03-01T16:00:00.000Z') });
+    const second = await main({
+      ...dependencies,
+      argv: [null, null, process.env.OUT_STATUS, process.env.NEXT_STATUS],
+      now: () => new Date('2026-03-01T16:05:00.000Z'),
+    });
+    process.exitCode = first || second;
+  `;
+  const child = spawnSync(process.execPath, ['--input-type=module', '--eval', program], {
+    cwd: dir,
+    env: {
+      TARGETS: JSON.stringify({ 's01-a': secret, 's01-b': `${secret}/ok` }),
+      OUT_STATUS: outPath,
+      NEXT_STATUS: nextPath,
+      GITHUB_RUN_ID: '12345',
+    },
+    encoding: 'utf8',
+    timeout: 5_000,
+  });
+  assert.doesNotMatch(`${child.stdout}\n${child.stderr}`, /secret-host|\/path/);
+  assert.equal(child.status, 0);
+  assert.equal(child.stderr, 'previous-missing\n');
+  assert.match(child.stdout, /S-01 down/);
+  assert.match(child.stdout, /config 6 timeout 0 dns 1 tls 0 connect 0 http 0/);
+
+  const [first, second] = await Promise.all([outPath, nextPath].map(async (path) => {
+    const text = await readFile(path, 'utf8');
+    assert.doesNotMatch(text, /secret-host|\/path/);
+    const snapshot = JSON.parse(text);
+    assert.equal(text, `${JSON.stringify(snapshot, null, 2)}\n`);
+    return snapshot;
+  }));
+  const [down, up] = second.groups[0].probes;
+  assert.equal(second.schema, 1);
+  assert.equal(second.intervalMinutes, 5);
+  assert.deepEqual(second.run, { id: '12345', durationMs: 0 });
+  assert.equal(down.error, 'dns');
+  assert.equal(down.downSince, first.generatedAt);
+  assert.equal(down.lastCheckedAt, second.generatedAt);
+  assert.equal(up.upSince, first.generatedAt);
+  assert.deepEqual(down.daily, [{ date: '2026-03-02', checks: 2, up: 0, degraded: 0, down: 2 }]);
+  assert.deepEqual(up.daily, [{ date: '2026-03-02', checks: 2, up: 2, degraded: 0, down: 0 }]);
+  assert.deepEqual(second.incidents, first.incidents);
+});

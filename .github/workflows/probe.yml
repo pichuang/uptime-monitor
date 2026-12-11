@@ -1,0 +1,67 @@
+name: Probe
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uptime-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch previous status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code "$remote" refs/heads/data >/dev/null 2>&1; then
+            if ! git fetch --quiet --no-tags "$remote" '+refs/heads/data:refs/remotes/origin/data' 2>/dev/null ||
+               ! git show origin/data:status.json > "$RUNNER_TEMP/uptime-previous.json" 2>/dev/null; then
+              echo 'previous-fetch' >&2
+              exit 1
+            fi
+          elif [ "$?" -ne 2 ]; then
+            echo 'previous-lookup' >&2
+            exit 1
+          fi
+
+      - name: Probe
+        env:
+          TARGETS: ${{ secrets.TARGETS }}
+          PREV_STATUS: ${{ runner.temp }}/uptime-previous.json
+          OUT_STATUS: ${{ runner.temp }}/uptime-status.json
+        run: node scripts/probe.mjs
+
+      - name: Publish status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          publish_dir="$(mktemp -d "$RUNNER_TEMP/uptime-publish.XXXXXX")"
+          git init --quiet --initial-branch=data "$publish_dir"
+          cp "$RUNNER_TEMP/uptime-status.json" "$publish_dir/status.json"
+          git -C "$publish_dir" add -- status.json
+          git -C "$publish_dir" \
+            -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if ! git -C "$publish_dir" push --quiet --force "$remote" HEAD:refs/heads/data 2>/dev/null; then
+            echo 'data-push' >&2
+            exit 1
+          fi

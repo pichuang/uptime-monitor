@@ -1,0 +1,28 @@
+{
+  "sites": [
+    {
+      "code": "S-01",
+      "probes": [
+        { "id": "s01-a", "label": "A" },
+        { "id": "s01-b", "label": "B" },
+        { "id": "s01-c", "label": "C" },
+        { "id": "s01-d", "label": "D" }
+      ]
+    },
+    {
+      "code": "S-02",
+      "probes": [
+        { "id": "s02-a", "label": "A" },
+        { "id": "s02-b", "label": "B" }
+      ]
+    },
+    {
+      "code": "S-03",
+      "probes": [{ "id": "s03-a", "label": "A" }]
+    },
+    {
+      "code": "S-04",
+      "probes": [{ "id": "s04-a", "label": "A" }]
+    }
+  ]
+}

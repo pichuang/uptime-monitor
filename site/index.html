@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050203">
+  <meta name="status-url" content="https://raw.githubusercontent.com/pichuang/uptime-monitor/data/status.json">
+  <title>統合監視盤</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&amp;family=League+Gothic&amp;family=Noto+Serif+TC:wght@900&amp;family=Share+Tech+Mono&amp;display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --base: #050203;
+      --panel: #0a0304;
+      --raised: #160506;
+      --ink: #f4e8dc;
+      --muted: #b6a49a;
+      --amber: #f08724;
+      --amber-soft: #f6c08a;
+      --line: #e8902f;
+      --rule: rgba(232, 144, 47, .24);
+      --red: #ff362c;
+      --mint: #5ee39b;
+      --gray: #b5b2ae;
+      --history-up: #377c59;
+      --history-empty: #927969;
+      --label: "Barlow Condensed", "Arial Narrow", sans-serif;
+      --display: "League Gothic", "Arial Narrow", sans-serif;
+      --mono: "Share Tech Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+    [hidden] { display: none !important; }
+    ::selection { background: var(--amber-soft); color: var(--base); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    body { margin: 0; background: var(--base); color: var(--ink); font: 1rem/1.45 system-ui, sans-serif; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, p, dl, dd, ul { margin: 0; }
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .shell {
+      max-inline-size: 96rem;
+      margin-inline: auto;
+      padding: clamp(1rem, 3vw, 2.375rem) clamp(.75rem, 2.8vw, 2.5rem) 1.5rem;
+    }
+    .label {
+      font: 700 1rem/1.3 var(--label);
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+    .label small { font: 600 .75rem/1.35 system-ui, sans-serif; letter-spacing: .02em; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(max-content, 1fr) max-content max-content;
+      grid-template-areas: "brand filters clocks";
+      gap: .85rem clamp(1rem, 2.2vw, 2rem);
+      align-items: end;
+      border-block-start: 1px solid var(--line);
+      padding-block: 1.1rem 1.25rem;
+    }
+    .brand { grid-area: brand; }
+    h1 {
+      font: 900 clamp(1.875rem, 1.55rem + 1.25vw, 2.75rem)/1.16 "Noto Serif TC", "Songti TC", serif;
+      letter-spacing: .055em;
+    }
+    .brand-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; margin-block-start: .45rem; }
+    .brand-line > .label { color: var(--amber); letter-spacing: .22em; }
+    .demo { border: 1px solid var(--rule); padding: .08rem .4rem; color: var(--amber-soft); font-size: .75rem; }
+    .filters {
+      grid-area: filters;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--rule);
+    }
+    .filter {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .55rem;
+      position: relative;
+      min-block-size: 2.875rem;
+      padding: .32rem .62rem;
+      border: 0;
+      background: var(--panel);
+      text-align: start;
+    }
+    .filter + .filter { border-inline-start: 1px solid var(--rule); }
+    .filter:not(:disabled):hover, .filter[aria-pressed="true"] { background: var(--raised); }
+    .filter:disabled { cursor: default; }
+    .filter[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid var(--amber);
+    }
+    .filter:focus-visible { z-index: 1; }
+    .filter .label { font-size: .84rem; letter-spacing: .035em; overflow-wrap: anywhere; }
+    .filter small { display: block; color: var(--muted); }
+    .filter-count { color: var(--amber-soft); font: 1.65rem/.97 var(--display); }
+    .filter[data-filter="up"] .filter-count { color: var(--mint); }
+    .filter[data-filter="down"] .filter-count { color: var(--red); }
+    .clocks { grid-area: clocks; display: grid; grid-template-columns: auto auto; }
+    .clocks > div { min-inline-size: 0; border-inline-start: 1px solid var(--rule); padding-inline: .75rem; }
+    .clocks > div:last-child { padding-inline-end: 0; }
+    .clocks dt { color: var(--amber-soft); font-size: .84rem; }
+    .clocks time, .zone { display: inline-block; }
+    .last-value { font-size: .9rem; }
+    .zone { color: var(--muted); font-size: .73rem; white-space: nowrap; }
+    .countdown { color: var(--amber-soft); font: 1.9rem/1.05 var(--display); letter-spacing: .055em; }
+    .waiting { font: 600 .9rem/1.4 system-ui, sans-serif; letter-spacing: .03em; }
+    .load-warning { margin-block-end: .75rem; padding: .45rem .8rem; border: 1px solid var(--rule); color: var(--amber-soft); font-size: .85rem; }
+    .load-warning:empty { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; border: 0; clip-path: inset(50%); }
+
+    .board { border: 3px double var(--line); background: var(--panel); container-type: inline-size; }
+    .board-bar, .board-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .35rem 1rem;
+      padding: .55rem .85rem;
+    }
+    .board-bar { border-block-end: 1px solid var(--rule); }
+    .board-bar h2, .panel-title { color: var(--amber-soft); }
+    .board-meta { display: flex; flex-wrap: wrap; gap: .2rem 1rem; color: var(--muted); font-size: .8rem; }
+    #summary { color: var(--ink); }
+    #shown:empty { display: none; }
+    table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
+    .telemetry { table-layout: fixed; }
+    .telemetry thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    .telemetry thead th {
+      padding: .53rem .5rem;
+      background: var(--raised);
+      border-block-end: 1px solid var(--rule);
+      color: var(--amber-soft);
+      text-align: start;
+      font-size: .875rem;
+      line-height: 1.16;
+    }
+    .telemetry thead small { display: block; margin-block-start: .18rem; }
+    .telemetry :is(th, td):first-child { padding-inline-start: 1rem; }
+    .telemetry :is(th, td):last-child { padding-inline-end: .85rem; }
+    .group-row th {
+      position: relative;
+      padding: .12rem .5rem;
+      border-block: 1px solid var(--rule);
+      background: var(--raised);
+      text-align: start;
+    }
+    .group-toggle {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .65rem;
+      inline-size: 100%;
+      min-block-size: 2.75rem;
+      padding: .25rem 0;
+      border: 0;
+      background: transparent;
+      text-align: start;
+    }
+    .group-code { color: var(--amber-soft); font: 1.45rem/1 var(--display); letter-spacing: .065em; white-space: nowrap; }
+    .group-count { color: var(--muted); font: .8rem/1.35 var(--mono); text-align: end; }
+    .group-toggle:hover .group-code, .expand:hover { color: var(--ink); }
+    :is(.group-toggle, .expand)::after {
+      content: "";
+      inline-size: .48rem;
+      block-size: .48rem;
+      margin-inline: .16rem;
+      border: solid var(--amber-soft);
+      border-width: 0 1px 1px 0;
+      transform: rotate(45deg);
+    }
+    :is(.group-toggle, .expand)[aria-expanded="true"]::after { transform: rotate(225deg); }
+    .group-toggle:focus-visible, .expand:focus-visible { outline-offset: -2px; }
+    .probe-row > * {
+      position: relative;
+      padding: .44rem .5rem;
+      border-block-end: 1px solid var(--rule);
+      vertical-align: middle;
+      text-align: start;
+    }
+    .probe-row > .code-cell {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--panel);
+      padding-inline-start: 1.25rem;
+    }
+    .group-row[data-status="down"] th, .probe-row[data-status="down"] > * {
+      background: var(--raised);
+      border-block: 1px solid var(--red);
+    }
+    :is(.group-row, .probe-row)[data-status="down"] > :first-child { border-inline-start: 1px solid var(--red); }
+    :is(.group-row, .probe-row)[data-status="down"] > :last-child { border-inline-end: 1px solid var(--red); }
+    :is(.group-row, .probe-row)[data-status="down"] > :first-child::before,
+    .probe-row[data-status="degraded"] > :first-child::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      inline-size: 5px;
+      background: var(--amber);
+    }
+    :is(.group-row, .probe-row)[data-status="down"] > :first-child::before {
+      inline-size: 6px;
+      background: repeating-linear-gradient(45deg, var(--amber) 0 3px, var(--base) 3px 6px);
+    }
+    .probe-code { font: 1.55rem/1.05 var(--display); letter-spacing: .055em; white-space: nowrap; }
+    .status-tag {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 .28rem;
+      justify-self: start;
+      padding: .19rem .38rem;
+      background: var(--mint);
+      color: var(--base);
+      font-size: .89rem;
+      line-height: 1.25;
+    }
+    .status-tag small { font-weight: 700; }
+    .status-tag.degraded { background: var(--amber); }
+    .status-tag.down { background: var(--red); }
+    .status-tag.unknown { background: var(--gray); }
+    .probe-row .status-tag.down { box-shadow: 0 0 .65rem rgba(255, 54, 44, .45); }
+    .metric { font: .94rem/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+    .metric small { font-size: .75rem; }
+    .metric-note { display: block; font: .75rem/1.35 system-ui, sans-serif; }
+    .warning { color: var(--amber-soft); }
+    .critical { color: var(--red); }
+    .latency-meter {
+      display: block;
+      appearance: none;
+      inline-size: 100%;
+      block-size: 3px;
+      margin-block-start: .34rem;
+      border: 0;
+      background: #482117;
+      --fill: var(--mint);
+    }
+    .probe-row[data-status="degraded"] .latency-meter { --fill: var(--amber); }
+    .probe-row[data-status="down"] .latency-meter { --fill: var(--red); }
+    .probe-row[data-status="unknown"] .latency-meter { --fill: var(--gray); }
+    .latency-meter::-webkit-meter-bar { border: 0; border-radius: 0; background: #482117; }
+    .latency-meter::-webkit-meter-optimum-value { border-radius: 0; background: var(--fill); }
+    .latency-meter::-moz-meter-bar { border: 0; border-radius: 0; background: var(--fill); }
+    .history-grid { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+    .bucket { display: block; position: relative; aspect-ratio: 1; background: var(--history-up); }
+    .bucket.degraded { background: var(--amber); }
+    .bucket.degraded::after { content: ""; position: absolute; inset: 42% 0 auto; block-size: 1px; background: var(--base); }
+    .bucket.down { background: var(--red); }
+    .bucket.down::before, .bucket.down::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 50%;
+      inline-size: 1px;
+      background: var(--base);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .bucket.down::after { transform: translateX(-50%) rotate(-45deg); }
+    .bucket.nodata { background: transparent; border: 1px solid var(--history-empty); }
+    .board-footer { border-block-start: 1px solid var(--rule); font-size: .78rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .3rem .85rem; padding: 0; list-style: none; }
+    .legend li { display: inline-flex; gap: .35rem; align-items: center; }
+    .legend .bucket { inline-size: .67rem; }
+    .mobile-label, .expand-cell, .expand-heading { display: none; }
+    .empty { padding: .8rem .85rem; color: var(--muted); font-size: .875rem; }
+
+    .support {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 1rem;
+      margin-block-start: 1rem;
+    }
+    .panel { border: 1px solid var(--rule); background: var(--panel); min-inline-size: 0; }
+    .panel-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .2rem .75rem;
+      padding: .6rem .85rem;
+      border-block-end: 1px solid var(--rule);
+    }
+    .heading-zone { font: .75rem/1.3 var(--mono); color: var(--muted); letter-spacing: 0; }
+    .log th, .log td { padding: .42rem .85rem; text-align: start; font-size: .82rem; }
+    .log thead th { color: var(--amber-soft); }
+    .log tbody tr + tr > * { border-block-start: 1px solid var(--rule); }
+    .log .event-code { font: 700 1rem/1.2 var(--label); letter-spacing: .04em; white-space: nowrap; }
+    .log .day-part { white-space: nowrap; }
+    .probe-data { padding: .2rem .85rem .35rem; }
+    .probe-data > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem 1rem; padding-block: .48rem; }
+    .probe-data > div + div { border-block-start: 1px solid var(--rule); }
+    .probe-data dt { color: var(--muted); font-size: .87rem; }
+    .probe-data dd { font: .94rem/1.3 var(--mono); overflow-wrap: anywhere; }
+    .page-footer { margin-block-start: .85rem; color: var(--muted); font-size: .78rem; text-align: end; }
+
+    @media (max-width: 71rem) {
+      .masthead { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand clocks" "filters filters"; align-items: center; }
+    }
+    @media (max-width: 50rem) {
+      .support { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 36rem) {
+      .masthead { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "clocks" "filters"; padding-block-end: 1rem; }
+      .clocks { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+      .clocks > div:first-child { padding-inline-start: 0; border: 0; }
+      .filter { gap: .2rem; padding-inline: .42rem; }
+      .filter .label { font-size: .78rem; letter-spacing: .015em; }
+      .filter-count { font-size: 1.4rem; }
+      .log th, .log td { padding-inline: .28rem; }
+      .log thead small, .log .status-english { display: block; }
+      .log tr > :first-child { padding-inline-start: .6rem; }
+      .log tr > :last-child { padding-inline-end: .6rem; }
+    }
+    @container (width < 74rem) {
+      .telemetry, .telemetry tbody { display: block; }
+      .telemetry :is(colgroup, thead) { display: none; }
+      .group-row, .group-row th { display: block; }
+      .group-row th { padding-inline: .75rem; }
+      .probe-row {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: start;
+        gap: .58rem .3rem;
+        padding: .55rem .72rem 0 .86rem;
+        border-block-end: 1px solid var(--rule);
+        position: relative;
+      }
+      .probe-row > * { position: static; display: block; min-inline-size: 0; padding: 0; border: 0; }
+      .telemetry .probe-row > :is(:first-child, :last-child) { padding-inline: 0; }
+      .probe-row > .code-cell { position: static; grid-column: span 6; align-self: center; }
+      .status-cell { grid-column: span 6; justify-self: end; }
+      .http-cell { grid-column: span 2; }
+      .response-cell, .availability-cell, .cert-cell { grid-column: span 3; }
+      .duration-cell { grid-column: span 4; }
+      .metric { font-size: .855rem; }
+      .mobile-label { display: block; margin-block-end: .16rem; color: var(--amber-soft); font-size: .77rem; }
+      .expand-cell { grid-column: 1 / -1; border-block-start: 1px solid var(--rule); }
+      .expand {
+        display: flex;
+        inline-size: 100%;
+        min-block-size: 2.75rem;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+        padding: .25rem 0;
+        background: transparent;
+        border: 0;
+        color: var(--amber-soft);
+        text-align: start;
+        font-size: .8rem;
+      }
+      .probe-row:not(.is-expanded) > .secondary { display: none; }
+      .history-cell { grid-column: 1 / -1; padding-block: .15rem .72rem; }
+      .history-grid { max-inline-size: 23rem; }
+      .probe-row[data-status="down"] { border: 1px solid var(--red); background: var(--raised); }
+      .probe-row[data-status="down"] > * { border: 0; }
+      .probe-row[data-status="down"] > :is(:first-child, :last-child) { border-inline: 0; }
+      .probe-row[data-status="down"] > .expand-cell { border-block-start: 1px solid var(--rule); }
+      .board-footer { border-block-start: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        .probe-row.is-expanded > .secondary { animation: reveal 170ms ease-out; }
+      }
+    }
+    @keyframes reveal { from { opacity: .8; } }
+    @media (forced-colors: active) {
+      :focus-visible { outline-color: Highlight; }
+      .status-tag { border: 1px solid ButtonText; }
+      .bucket { forced-color-adjust: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <h1>統合監視盤</h1>
+        <p class="brand-line"><span class="label" lang="en">Site Telemetry</span><span id="demo" class="demo" hidden>示範資料</span></p>
+      </div>
+      <dl class="clocks">
+        <div>
+          <dt class="label">Last Probe <small>最後探測</small></dt>
+          <dd><time id="last-probe" class="mono last-value" hidden></time><span id="last-placeholder" class="mono last-value">—</span> <span class="mono zone">UTC+8</span></dd>
+        </div>
+        <div>
+          <dt class="label">Next Probe <small>下次探測倒數</small></dt>
+          <dd><time id="countdown" class="countdown" hidden></time><span id="countdown-waiting" class="countdown waiting">—</span></dd>
+        </div>
+      </dl>
+      <div class="filters" role="group" aria-label="依探測點狀態篩選">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true" aria-controls="telemetry" disabled><span class="label">ALL <small>全部</small></span><span class="filter-count">—</span></button>
+        <button class="filter" type="button" data-filter="up" aria-pressed="false" aria-controls="telemetry" disabled><span class="label">UP <small>正常</small></span><span class="filter-count">—</span></button>
+        <button class="filter" type="button" data-filter="degraded" aria-pressed="false" aria-controls="telemetry" disabled><span class="label">DEGRADED <small>降級</small></span><span class="filter-count">—</span></button>
+        <button class="filter" type="button" data-filter="down" aria-pressed="false" aria-controls="telemetry" disabled><span class="label">DOWN <small>中斷</small></span><span class="filter-count">—</span></button>
+      </div>
+    </header>
+
+    <main>
+      <p id="load-warning" class="load-warning" role="status"></p>
+      <section class="board" aria-labelledby="board-title">
+        <header class="board-bar">
+          <h2 class="label" id="board-title">Monitor Matrix <small>探測總表</small></h2>
+          <div class="board-meta">
+            <span id="source-line">GitHub Actions</span>
+            <span id="summary"></span>
+            <span id="shown" role="status"></span>
+          </div>
+        </header>
+        <table class="telemetry" id="telemetry" role="table">
+          <caption class="sr-only">群組與探測點的狀態、回應時間、可用率與每日探測紀錄</caption>
+          <colgroup>
+            <col style="width:9%"><col style="width:11%"><col style="width:5%"><col style="width:8%"><col style="width:13%">
+            <col span="4" style="width:6.5%"><col style="width:7%"><col style="width:21%">
+          </colgroup>
+          <thead role="rowgroup">
+            <tr class="label" role="row">
+              <th scope="col" role="columnheader">Code <small>代號</small></th>
+              <th scope="col" role="columnheader">Status <small>狀態</small></th>
+              <th scope="col" role="columnheader">HTTP <small>狀態碼</small></th>
+              <th scope="col" role="columnheader">Response <small>回應時間</small></th>
+              <th scope="col" role="columnheader">Duration <small>持續時間</small></th>
+              <th scope="col" role="columnheader">24H <small>可用率</small></th>
+              <th scope="col" role="columnheader" class="expand-heading">詳細資料</th>
+              <th scope="col" role="columnheader">7D <small>可用率</small></th>
+              <th scope="col" role="columnheader">30D <small>可用率</small></th>
+              <th scope="col" role="columnheader">90D <small>可用率</small></th>
+              <th scope="col" role="columnheader">Cert <small>憑證剩餘</small></th>
+              <th scope="col" role="columnheader">90D History <small>每日探測紀錄</small></th>
+            </tr>
+          </thead>
+        </table>
+        <p id="board-message" class="empty">正在讀取資料…</p>
+        <footer class="board-footer">
+          <p class="muted">每格一天，從左至右、由上而下由舊至新</p>
+          <ul class="legend" aria-label="每日探測圖例">
+            <li><span class="bucket up" aria-hidden="true"></span>正常</li>
+            <li><span class="bucket degraded" aria-hidden="true"></span>降級</li>
+            <li><span class="bucket down" aria-hidden="true"></span>中斷</li>
+            <li><span class="bucket nodata" aria-hidden="true"></span>無資料</li>
+          </ul>
+        </footer>
+      </section>
+
+      <div class="support">
+        <section class="panel" aria-labelledby="incident-title">
+          <h2 class="label panel-title" id="incident-title"><span>Incident Log <small>事件記錄</small></span><span class="heading-zone">UTC+8</span></h2>
+          <table class="log">
+            <caption class="sr-only">探測點事件記錄，台灣時間</caption>
+            <thead>
+              <tr class="label">
+                <th scope="col">Code <small>代號</small></th>
+                <th scope="col">Status <small>狀態</small></th>
+                <th scope="col">Start <small>開始</small></th>
+                <th scope="col">End <small>結束</small></th>
+              </tr>
+            </thead>
+            <tbody id="incident-rows"></tbody>
+          </table>
+          <p id="incident-message" class="empty">正在讀取資料…</p>
+        </section>
+        <section class="panel" aria-labelledby="probe-title">
+          <h2 class="label panel-title" id="probe-title"><span>Probe <small>探測來源</small></span></h2>
+          <dl class="probe-data">
+            <div><dt class="label">Source <small>來源</small></dt><dd>GitHub Actions</dd></div>
+            <div><dt class="label">Interval <small>探測頻率</small></dt><dd id="probe-interval">—</dd></div>
+            <div><dt class="label">Runtime <small>最近執行耗時</small></dt><dd><time id="probe-runtime" hidden></time><span id="runtime-placeholder">—</span></dd></div>
+            <div><dt class="label">Run <small>執行編號</small></dt><dd id="probe-run">—</dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+    <footer class="page-footer">回應長條比例上限 <span class="mono">3,000 ms</span></footer>
+    <noscript>請啟用 JavaScript 以顯示探測資料。</noscript>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const statusNames = { up: "正常", degraded: "降級", down: "中斷", unknown: "未知", nodata: "無資料" };
+    const severity = ["up", "unknown", "degraded", "down"];
+    const labelsByGroup = new Map([["S-01", "ABCD"], ["S-02", "AB"], ["S-03", "A"], ["S-04", "A"]]);
+    // Sample 24h availability approximates the window with the two latest Taiwan calendar days.
+    const windows = ["24h", "7d", "30d", "90d"];
+    const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+    const taipei = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    });
+    const responseLimitMs = 3000;
+    const filters = [...document.querySelectorAll(".filter")];
+    const collapsed = new Set();
+    const expandedDetails = new Set();
+    let activeFilter = "all";
+    let snapshot = null;
+    let snapshotKey = "";
+    let refreshing = false;
+    let groups = [];
+    let timers = [];
+
+    function element(tag, classes, text) {
+      const node = document.createElement(tag);
+      if (classes) node.className = classes;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function cell(row, classes, label, scope) {
+      const node = element(scope ? "th" : "td", classes);
+      node.setAttribute("role", scope ? "rowheader" : "cell");
+      if (scope) node.scope = scope;
+      if (label) node.append(element("span", "mobile-label label", label));
+      row.append(node);
+      return node;
+    }
+
+    function statusText(node, status) {
+      node.append(element("span", "status-english", status.toUpperCase()), " ", element("small", "", statusNames[status]));
+      return node;
+    }
+
+    function dateTime(node, value) {
+      const text = taipei.format(new Date(value));
+      node.dateTime = value;
+      node.textContent = text;
+      return text;
+    }
+
+    function historyGrid(probe, latestDay) {
+      const end = Date.parse(`${latestDay}T00:00:00Z`);
+      const days = new Map(probe.daily.map((day) => [day.date, day]));
+      const counts = { up: 0, degraded: 0, down: 0, nodata: 0 };
+      const chart = element("div", "history-grid");
+      chart.setAttribute("role", "img");
+      let firstDay;
+      let latestStatus;
+      for (let daysAgo = 89; daysAgo >= 0; daysAgo--) {
+        const date = new Date(end - daysAgo * 86_400_000).toISOString().slice(0, 10);
+        firstDay ??= date;
+        const day = days.get(date);
+        const status = !day?.checks ? "nodata" : day.down ? "down" : day.degraded ? "degraded" : "up";
+        counts[status]++;
+        latestStatus = status;
+        const square = element("span", `bucket ${status}`);
+        square.title = `${date} ${statusNames[status]}`;
+        square.setAttribute("aria-hidden", "true");
+        chart.append(square);
+      }
+      const breakdown = Object.entries(counts).map(([status, count]) => `${statusNames[status]} ${count} 天`).join("、");
+      chart.setAttribute("aria-label", `${firstDay} 至 ${latestDay}：${breakdown}。最新一天：${statusNames[latestStatus]}。`);
+      return chart;
+    }
+
+    function renderProbe(probe, code, latestDay) {
+      const row = element("tr", "probe-row");
+      row.setAttribute("role", "row");
+      row.id = probe.id;
+      row.dataset.status = probe.status;
+      cell(row, "code-cell", null, "row").append(element("span", "probe-code", `${code}·${probe.label}`));
+      cell(row, "status-cell").append(statusText(element("span", `status-tag label ${probe.status}`), probe.status));
+      cell(row, "http-cell", "HTTP").append(element("span", `metric${probe.status === "down" ? " critical" : ""}`, probe.httpStatus ?? "—"));
+
+      const response = cell(row, "response-cell", "回應時間");
+      if (probe.responseMs === null) {
+        response.append(element("span", "metric", "—"));
+      } else {
+        const value = element("span", "metric", `${number.format(probe.responseMs)} `);
+        value.append(element("small", "muted", "ms"));
+        const meter = element("meter", "latency-meter");
+        meter.max = responseLimitMs;
+        meter.value = Math.min(probe.responseMs, responseLimitMs);
+        meter.setAttribute("aria-label", "回應長條比例，上限 3,000 毫秒");
+        response.append(value, meter);
+      }
+
+      const duration = cell(row, "duration-cell");
+      const isDown = probe.status === "down";
+      if (probe.status !== "unknown") {
+        duration.append(element("span", `metric-note ${isDown ? "critical" : "muted"}`, isDown ? "已中斷" : "連續存活"));
+      }
+      const since = isDown ? probe.downSince : probe.upSince;
+      if (since !== null && probe.status !== "unknown") {
+        const time = element("time", "metric probe-duration");
+        duration.append(time);
+        timers.push({ node: time, since: Date.parse(since) });
+      } else {
+        duration.append(element("span", "metric", "—"));
+      }
+
+      const extras = [];
+      let expandCell;
+      for (const [index, window] of windows.entries()) {
+        if (index === 1) expandCell = cell(row, "expand-cell");
+        const availability = cell(row, `availability-cell${index ? " secondary" : ""}`, `${window.toUpperCase()} 可用率`);
+        const value = probe.availability[window];
+        availability.append(element("span", "metric", value === null ? "—" : `${value.toFixed(2)}%`));
+        if (index) extras.push(availability);
+      }
+      const cert = cell(row, "cert-cell secondary", "憑證剩餘");
+      const expiring = probe.certDays !== null && probe.certDays < 14;
+      cert.append(element("span", expiring ? "metric warning" : "metric", probe.certDays === null ? "—" : `${probe.certDays} 天`));
+      if (expiring) cert.append(element("span", "metric-note warning", probe.certDays < 0 ? "已過期" : "即將到期"));
+      const history = cell(row, "history-cell secondary", "90D 每日探測紀錄");
+      history.append(historyGrid(probe, latestDay));
+      extras.push(cert, history);
+
+      const button = element("button", "expand");
+      button.id = `details-${probe.id}`;
+      button.type = "button";
+      button.setAttribute("aria-controls", extras.map((extra, index) => {
+        extra.id = `${probe.id}-detail-${index}`;
+        return extra.id;
+      }).join(" "));
+      function showDetails() {
+        const expanded = expandedDetails.has(probe.id);
+        row.classList.toggle("is-expanded", expanded);
+        button.setAttribute("aria-expanded", String(expanded));
+        button.textContent = expanded ? "收合可用率、憑證與紀錄" : "展開可用率、憑證與紀錄";
+      }
+      button.addEventListener("click", () => {
+        if (!expandedDetails.delete(probe.id)) expandedDetails.add(probe.id);
+        showDetails();
+      });
+      showDetails();
+      expandCell.append(button);
+      return row;
+    }
+
+    function renderGroup(group, latestDay) {
+      const body = element("tbody");
+      body.setAttribute("role", "rowgroup");
+      const row = element("tr", "group-row");
+      row.setAttribute("role", "row");
+      const worst = Math.max(...group.probes.map((probe) => severity.indexOf(probe.status)));
+      row.dataset.status = severity[worst] ?? "unknown";
+      const header = cell(row, "", null, "rowgroup");
+      header.colSpan = 11;
+      const button = element("button", "group-toggle");
+      button.type = "button";
+      button.id = `group-${group.code}`;
+      const normal = group.probes.filter((probe) => probe.status === "up").length;
+      button.append(
+        element("span", "group-code", group.code),
+        statusText(element("span", `status-tag label ${row.dataset.status}`), row.dataset.status),
+        element("span", "group-count", `${group.probes.length} 點 · ${normal} 正常`)
+      );
+      const rows = group.probes.map((probe) => renderProbe(probe, group.code, latestDay));
+      if (rows.length) button.setAttribute("aria-controls", rows.map((probeRow) => probeRow.id).join(" "));
+      button.addEventListener("click", () => {
+        if (!collapsed.delete(group.code)) collapsed.add(group.code);
+        applyFilter();
+      });
+      header.append(button);
+      body.append(row, ...rows);
+      return { code: group.code, body, button, rows };
+    }
+
+    function applyFilter() {
+      let matches = 0;
+      let total = 0;
+      for (const { code, body, button, rows } of groups) {
+        const expanded = !collapsed.has(code);
+        let groupMatches = 0;
+        for (const row of rows) {
+          const matchesFilter = activeFilter === "all" || row.dataset.status === activeFilter;
+          if (matchesFilter) groupMatches++;
+          row.hidden = !expanded || !matchesFilter;
+        }
+        button.setAttribute("aria-expanded", String(expanded));
+        body.hidden = activeFilter !== "all" && !groupMatches;
+        total += rows.length;
+        matches += groupMatches;
+      }
+      for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.filter === activeFilter));
+      $("shown").textContent = activeFilter === "all" ? "" : `符合 ${matches} / ${total} 點`;
+      $("board-message").hidden = matches > 0;
+      $("board-message").textContent = total ? "沒有符合的探測點。" : "目前沒有探測點。";
+    }
+
+    function renderIncident(incident, probeCode) {
+      const row = element("tr");
+      cell(row, "event-code", null, "row").textContent = probeCode;
+      const tone = incident.status === "down" ? "critical" : "warning";
+      statusText(cell(row, `label ${tone}`), incident.status);
+      for (const value of [incident.startedAt, incident.endedAt]) {
+        const target = cell(row);
+        if (value === null) {
+          target.append(element("span", "muted", "進行中"));
+        } else {
+          const time = element("time", "mono");
+          const [date, clock] = dateTime(time, value).split(" ");
+          time.replaceChildren(element("span", "day-part", date), " ", element("span", "day-part", clock));
+          target.append(time);
+        }
+      }
+      return row;
+    }
+
+    function render(data) {
+      const focused = document.activeElement;
+      const restoreFocus = focused.closest("tbody")?.closest("#telemetry") ? focused.id : "";
+      const groupToggle = restoreFocus && focused.closest("tbody").querySelector(".group-toggle").id;
+      const latestDay = dateTime($("last-probe"), data.generatedAt).slice(0, 10);
+      $("last-probe").hidden = false;
+      $("last-placeholder").hidden = true;
+      const cadence = `每 ${number.format(data.intervalMinutes)} 分鐘`;
+      $("source-line").textContent = `GitHub Actions · ${cadence}`;
+      $("probe-interval").textContent = cadence;
+      $("probe-run").textContent = `#${data.run.id}`;
+      const runtime = $("probe-runtime");
+      runtime.textContent = `${number.format(data.run.durationMs / 1000)} 秒`;
+      runtime.dateTime = `PT${data.run.durationMs / 1000}S`;
+      runtime.hidden = false;
+      $("runtime-placeholder").hidden = true;
+
+      const counts = { up: 0, degraded: 0, down: 0, unknown: 0 };
+      const probeCodes = new Map();
+      for (const group of data.groups) {
+        for (const probe of group.probes) {
+          counts[probe.status]++;
+          probeCodes.set(probe.id, `${group.code}·${probe.label}`);
+        }
+      }
+      $("summary").textContent = Object.entries(counts)
+        .filter(([status, count]) => status !== "unknown" || count)
+        .map(([status, count]) => `${count} ${statusNames[status]}`).join(" · ");
+      const totals = { all: probeCodes.size, ...counts };
+      for (const button of filters) {
+        button.querySelector(".filter-count").textContent = totals[button.dataset.filter];
+        button.disabled = false;
+      }
+      timers = [];
+      const nextGroups = data.groups.map((group) => renderGroup(group, latestDay));
+      for (const { body } of groups) body.remove();
+      groups = nextGroups;
+      $("telemetry").append(...groups.map(({ body }) => body));
+      applyFilter();
+      if (restoreFocus) {
+        const target = [$(restoreFocus), $(groupToggle)].find((node) => node?.getClientRects().length);
+        (target ?? filters.find((button) => button.dataset.filter === activeFilter)).focus({ preventScroll: true });
+      }
+      $("incident-rows").replaceChildren(...data.incidents
+        .toSorted((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+        .map((incident) => renderIncident(incident, probeCodes.get(incident.probeId))));
+      $("incident-message").hidden = data.incidents.length > 0;
+      $("incident-message").textContent = "沒有事件記錄。";
+    }
+
+    const pad = (value) => String(value).padStart(2, "0");
+
+    function showDuration(node, totalSeconds, countdown = false) {
+      const days = Math.floor(totalSeconds / 86_400);
+      const hours = Math.floor(totalSeconds / 3600) % 24;
+      const minutes = Math.floor(totalSeconds / 60) % 60;
+      const seconds = totalSeconds % 60;
+      const clock = `${pad(minutes)}:${pad(seconds)}`;
+      node.textContent = countdown && !days && !hours ? clock : `${days ? `${days} 天 ` : ""}${pad(hours)}:${clock}`;
+      node.dateTime = `P${days ? `${days}D` : ""}T${hours}H${minutes}M${seconds}S`;
+    }
+
+    function tick() {
+      if (!snapshot) return;
+      const now = Date.now();
+      for (const { node, since } of timers) showDuration(node, Math.max(0, Math.floor((now - since) / 1000)));
+      const remaining = Math.ceil((Date.parse(snapshot.generatedAt) + snapshot.intervalMinutes * 60_000 - now) / 1000);
+      const countdown = $("countdown");
+      countdown.hidden = remaining <= 0;
+      $("countdown-waiting").hidden = remaining > 0;
+      if (remaining > 0) showDuration(countdown, remaining, true);
+      else $("countdown-waiting").textContent = "等待更新";
+    }
+
+    const timestamp = (value) => typeof value === "string" &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/.test(value) && Number.isFinite(Date.parse(value));
+    const optionalTimestamp = (value) => value === null || timestamp(value);
+    const nonnegative = (value) => Number.isFinite(value) && value >= 0;
+
+    function validate(data) {
+      const ids = new Set();
+      const codes = new Set();
+      if (data?.schema !== 1 || !timestamp(data.generatedAt) ||
+        !Number.isSafeInteger(data.intervalMinutes) || data.intervalMinutes <= 0 ||
+        typeof data.run?.id !== "string" || !/^[\w-]{1,40}$/.test(data.run.id) ||!nonnegative(data.run.durationMs) ||
+        !Array.isArray(data.groups) || !Array.isArray(data.incidents)) return false;
+
+      for (const group of data.groups) {
+        const labels = labelsByGroup.get(group?.code);
+        if (!labels || codes.has(group.code) || !Array.isArray(group.probes)) return false;
+        codes.add(group.code);
+        for (const probe of group.probes) {
+          if (typeof probe?.label !== "string" || probe.label.length !== 1 || !labels.includes(probe.label) ||
+            probe.id !== `${group.code.toLowerCase().replace("-", "")}-${probe.label.toLowerCase()}` ||
+            ids.has(probe.id) || !severity.includes(probe.status) ||
+            !(probe.httpStatus === null || (Number.isInteger(probe.httpStatus) && probe.httpStatus >= 100 && probe.httpStatus <= 599)) ||
+            !(probe.responseMs === null || nonnegative(probe.responseMs)) ||
+            !(probe.certDays === null || Number.isInteger(probe.certDays)) ||
+            !optionalTimestamp(probe.upSince) || !optionalTimestamp(probe.downSince) ||
+            !windows.every((window) => {
+              const value = probe.availability?.[window];
+              return value === null || (nonnegative(value) && value <= 100);
+            }) ||
+            !Array.isArray(probe.daily) || probe.daily.some((day) =>
+              !/^\d{4}-\d{2}-\d{2}$/.test(day?.date) ||
+              ![day.checks, day.up, day.degraded, day.down].every((count) => Number.isSafeInteger(count) && count >= 0) ||
+              day.up + day.degraded + day.down !== day.checks)) return false;
+          ids.add(probe.id);
+        }
+      }
+      return data.incidents.every((incident) => ids.has(incident?.probeId) &&
+        ["down", "degraded"].includes(incident.status) && timestamp(incident.startedAt) && optionalTimestamp(incident.endedAt));
+    }
+
+    async function readStatus(path, bustCache = false) {
+      const url = new URL(path, document.baseURI);
+      if (bustCache) url.searchParams.set("t", String(Date.now()));
+      const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error("資料回應失敗");
+      const data = await response.json();
+      if (!validate(data)) throw new Error("資料格式不符");
+      return data;
+    }
+
+    function showSnapshot(data, isDemo) {
+      const key = JSON.stringify(data);
+      if (key !== snapshotKey) {
+        render(data);
+        snapshotKey = key;
+      }
+      snapshot = data;
+      $("demo").hidden = !isDemo;
+      tick();
+    }
+
+    function showReadFailure() {
+      const message = snapshot
+        ? `資料讀取失敗，顯示的是 ${taipei.format(new Date(snapshot.generatedAt)).slice(11, 16)} 的結果`
+        : "資料讀取失敗，目前沒有可顯示的結果";
+      if ($("load-warning").textContent !== message) $("load-warning").textContent = message;
+      if (!snapshot) {
+        $("board-message").textContent = "目前沒有可顯示的探測資料。";
+        $("incident-message").textContent = "目前沒有可顯示的事件資料。";
+      }
+    }
+
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      const statusUrl = document.querySelector('meta[name="status-url"]').content.trim();
+      try {
+        let official = null;
+        let sample = null;
+        if (statusUrl) {
+          try {
+            official = await readStatus(statusUrl, true);
+          } catch {
+            // The warning below describes the fallback without disclosing the source address.
+          }
+        }
+        if (!official) {
+          try {
+            sample = await readStatus("./status.sample.json");
+          } catch {
+            // Preserve the last successful snapshot and show the same warning for all read failures.
+          }
+        }
+        if (official) showSnapshot(official, false);
+        else if (sample && (!statusUrl || !snapshot)) showSnapshot(sample, true);
+        if (official || (!statusUrl && sample)) $("load-warning").textContent = "";
+        else showReadFailure();
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    for (const button of filters) button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      applyFilter();
+    });
+    refresh();
+    setInterval(refresh, 60_000);
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
