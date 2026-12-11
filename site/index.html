@@ -171,6 +171,7 @@
       text-align: start;
     }
     .group-code { color: var(--amber-soft); font: 1.45rem/1 var(--display); letter-spacing: .065em; white-space: nowrap; }
+    .group-name { margin-inline-start: .5rem; color: var(--ink); font: 900 1.05rem/1 "Noto Serif TC", "Songti TC", serif; letter-spacing: .08em; vertical-align: .12em; }
     .group-count { color: var(--muted); font: .8rem/1.35 var(--mono); text-align: end; }
     .group-toggle:hover .group-code, .expand:hover { color: var(--ink); }
     :is(.group-toggle, .expand)::after {
@@ -489,7 +490,8 @@
     const $ = (id) => document.getElementById(id);
     const statusNames = { up: "正常", degraded: "降級", down: "中斷", unknown: "未知", nodata: "無資料" };
     const severity = ["up", "unknown", "degraded", "down"];
-    const labelsByGroup = new Map([["S-01", "ABCD"], ["S-02", "AB"], ["S-03", "A"], ["S-04", "A"]]);
+    const labelsByGroup = new Map([["S-01", "ABC"], ["S-02", "A"], ["S-03", "A"], ["S-04", "A"]]);
+    const groupNames = new Map([["S-01", "飛機"], ["S-02", "順流"], ["S-03", "大銘"], ["S-04", "無名"]]);
     // Sample 24h availability approximates the window with the two latest Taiwan calendar days.
     const windows = ["24h", "7d", "30d", "90d"];
     const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
@@ -559,6 +561,13 @@
       const breakdown = Object.entries(counts).map(([status, count]) => `${statusNames[status]} ${count} 天`).join("、");
       chart.setAttribute("aria-label", `${firstDay} 至 ${latestDay}：${breakdown}。最新一天：${statusNames[latestStatus]}。`);
       return chart;
+    }
+
+    function groupCode(code) {
+      const span = element("span", "group-code", code);
+      const name = groupNames.get(code);
+      if (name) span.append(element("span", "group-name", name));
+      return span;
     }
 
     function renderProbe(probe, code, latestDay) {
@@ -650,7 +659,7 @@
       button.id = `group-${group.code}`;
       const normal = group.probes.filter((probe) => probe.status === "up").length;
       button.append(
-        element("span", "group-code", group.code),
+        groupCode(group.code),
         statusText(element("span", `status-tag label ${row.dataset.status}`), row.dataset.status),
         element("span", "group-count", `${group.probes.length} 點 · ${normal} 正常`)
       );
@@ -728,7 +737,7 @@
       for (const group of data.groups) {
         for (const probe of group.probes) {
           counts[probe.status]++;
-          probeCodes.set(probe.id, `${group.code}·${probe.label}`);
+          probeCodes.set(probe.id, `${groupNames.get(group.code) ?? ""} ${group.code}·${probe.label}`.trim());
         }
       }
       $("summary").textContent = Object.entries(counts)
