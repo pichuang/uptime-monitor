@@ -1,0 +1,122 @@
+import { createServer } from 'node:http';
+import { readFile, realpath, stat } from 'node:fs/promises';
+import { extname, join, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { sanitizeStatuses } from './lib/sanitize.mjs';
+
+const PUBLIC_DIR = fileURLToPath(new URL('./public', import.meta.url));
+const STATUS_PATH = '/api/v1/endpoints/statuses?page=1&pageSize=100';
+const MIME_TYPES = new Map([
+  ['.html', 'text/html; charset=utf-8'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.svg', 'image/svg+xml'],
+]);
+const SECURITY_HEADERS = {
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+};
+
+function send(req, res, status, body, type = 'text/plain; charset=utf-8') {
+  res.writeHead(status, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(body) });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+function requestPath(url) {
+  // 檢查原始路徑再解碼，避免 URL 正規化先消去 dot segment。
+  const path = decodeURIComponent(url.split('?')[0]);
+  if (!path.startsWith('/') || /[\\\0]/.test(path) ||
+      path.split('/').some((part) => part === '.' || part === '..')) return null;
+  return path;
+}
+
+async function serveStatic(req, res, path) {
+  const asset = path === '/' ? '/index.html' : path;
+  const type = MIME_TYPES.get(extname(asset));
+  if (!type) return send(req, res, 404, 'not found');
+  try {
+    const root = await realpath(PUBLIC_DIR);
+    const file = await realpath(join(root, asset));
+    if (!file.startsWith(`${root}${sep}`) || !(await stat(file)).isFile()) {
+      return send(req, res, 404, 'not found');
+    }
+    return send(req, res, 200, await readFile(file), type);
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR'].includes(error.code)) return send(req, res, 404, 'not found');
+    return send(req, res, 500, 'internal error');
+  }
+}
+
+export function createApp({
+  gatusUrl = process.env.GATUS_URL ?? 'http://gatus:8080',
+  fetchImpl = fetch,
+  now = () => new Date(),
+  pollMs = 30_000,
+  timeoutMs = 10_000,
+  logError = console.error,
+} = {}) {
+  const statusUrl = new URL(STATUS_PATH, gatusUrl);
+  let snapshot;
+  let inFlight;
+  let timer;
+
+  async function poll() {
+    const signal = AbortSignal.timeout(timeoutMs);
+    try {
+      const response = await fetchImpl(statusUrl, { signal, redirect: 'error' });
+      if (!response.ok) {
+        await response.body?.cancel();
+        logError(`Gatus: HTTP ${response.status}`);
+        return;
+      }
+      snapshot = JSON.stringify(sanitizeStatuses(await response.json(), now()));
+    } catch (error) {
+      const category = signal.aborted ? 'TimeoutError'
+        : error instanceof SyntaxError ? 'SyntaxError'
+        : error instanceof TypeError ? 'TypeError' : 'Error';
+      logError(`Gatus: ${category}`);
+    }
+  }
+
+  function refresh() {
+    return inFlight ??= poll().finally(() => { inFlight = undefined; });
+  }
+
+  const server = createServer((req, res) => {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.setHeader('Allow', 'GET, HEAD');
+      return send(req, res, 405, 'method not allowed');
+    }
+    let path;
+    try {
+      path = requestPath(req.url);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+    }
+    if (!path) return send(req, res, 404, 'not found');
+    if (path === '/healthz') return send(req, res, 200, 'ok');
+    if (path === '/api/status.json') {
+      res.setHeader('Cache-Control', 'max-age=15');
+      return send(req, res, snapshot === undefined ? 503 : 200,
+        snapshot ?? '{"error":"unavailable"}', 'application/json; charset=utf-8');
+    }
+    return serveStatic(req, res, path);
+  });
+
+  server.on('listening', () => {
+    void refresh();
+    timer = setInterval(refresh, pollMs);
+  });
+  server.on('close', () => clearInterval(timer));
+
+  return { server, refresh };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 8080);
+  const { server } = createApp();
+  server.listen(port, () => console.log(`status-eva: listening on port ${server.address().port}`));
+}
