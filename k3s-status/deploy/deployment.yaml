@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status-eva
+  namespace: ns-status
+  labels:
+    app.kubernetes.io/name: status-eva
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: status-eva
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: status-eva
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: status-eva
+          image: ghcr.io/pichuang/status-eva:REPLACE_TAG
+          env:
+            - name: GATUS_URL
+              value: http://gatus:8080
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 96Mi

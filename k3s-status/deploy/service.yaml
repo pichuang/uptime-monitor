@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: status-eva
+  namespace: ns-status
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: status-eva
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
