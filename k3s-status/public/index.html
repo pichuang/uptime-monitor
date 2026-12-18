@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="查看各站點的檢查紀錄、可用率與回應時間。">
+  <meta name="theme-color" content="#060405">
+  <title>統合監視盤 STATUS BOARD</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&amp;family=League+Gothic&amp;family=Share+Tech+Mono&amp;display=swap">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#monitor">跳至監測總覽</a>
+  <div class="board">
+    <header class="masthead">
+      <h1>統合監視盤 <span lang="en">STATUS BOARD</span></h1>
+      <div class="masthead-data">
+        <div class="clock">
+          <span>台灣時間 UTC+8</span>
+          <time id="clock">待更新</time>
+        </div>
+        <div id="overall" class="status-plate" data-state="waiting">等待資料</div>
+        <p id="announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+      </div>
+    </header>
+
+    <main id="monitor" tabindex="-1">
+      <section aria-label="監測總覽">
+        <dl class="stats">
+          <div class="stat">
+            <dt>站點數</dt>
+            <dd><span id="total" class="stat-value">—</span><span class="unit">站</span></dd>
+            <svg id="spark-total" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="stat stat-normal">
+            <dt>正常</dt>
+            <dd><span id="normal" class="stat-value">—</span><span class="unit">站</span></dd>
+            <svg id="spark-normal" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="stat stat-abnormal">
+            <dt>異常</dt>
+            <dd><span id="abnormal" class="stat-value">—</span><span class="unit">站</span></dd>
+            <svg id="spark-abnormal" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="stat">
+            <dt>平均回應</dt>
+            <dd><span id="avgMs" class="stat-value">—</span><span class="unit">ms</span></dd>
+            <svg id="spark-avgMs" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </dl>
+        <div class="snapshot">
+          <span>全站 24 小時可用率 <strong id="availability">—</strong></span>
+          <span>最後更新 <time id="updated">—</time></span>
+          <p id="notice" hidden></p>
+        </div>
+        <noscript><p class="empty">請啟用 JavaScript 以載入監測資料。</p></noscript>
+      </section>
+
+      <section class="panel" aria-labelledby="timeline-title">
+        <header class="panel-head">
+          <div>
+            <h2 id="timeline-title">狀態時間軸</h2>
+            <p id="timeline-help">由舊到新，最新在右。使用左右方向鍵查看每次檢查。</p>
+          </div>
+          <div class="status-key" aria-label="時間軸圖例">
+            <span class="state" data-state="up">正常</span>
+            <span class="state" data-state="down">異常</span>
+          </div>
+        </header>
+        <div id="timelines" class="timelines">
+          <p class="empty">等待監測資料</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="trend-title">
+        <header class="panel-head">
+          <div>
+            <h2 id="trend-title">回應時間趨勢</h2>
+            <p>檢查時間 UTC+8 · 回應時間 ms</p>
+          </div>
+        </header>
+        <figure class="trend">
+          <p id="trend-empty" class="empty">等待監測資料</p>
+          <svg id="trend-chart" role="img" aria-label="各站點回應時間趨勢" hidden></svg>
+          <ul id="trend-legend" class="legend" aria-label="站點圖例" hidden></ul>
+        </figure>
+      </section>
+
+      <section class="panel" aria-labelledby="table-title">
+        <header class="panel-head"><h2 id="table-title">站點明細</h2></header>
+        <div class="table-scroll" role="region" aria-labelledby="table-title" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">站點</th>
+                <th scope="col">群組</th>
+                <th scope="col">狀態</th>
+                <th scope="col" class="numeric">最近 ms</th>
+                <th scope="col" class="numeric">24 小時可用率</th>
+                <th scope="col">最後檢查 UTC+8</th>
+              </tr>
+            </thead>
+            <tbody id="details"><tr><td colspan="6">等待監測資料</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
