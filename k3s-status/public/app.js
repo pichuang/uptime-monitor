@@ -1,8 +1,11 @@
 const $ = (id) => document.getElementById(id);
 const dash = '—';
 const interval = 30_000;
-const stats = ['total', 'normal', 'abnormal', 'avgMs'];
+const stats = ['total', 'normal', 'abnormal', 'avgMs', 'certMinDays'];
 const histories = new Map(stats.map((key) => [key, []]));
+const CERT_ALERT = 14;
+const CERT_NORMAL = 30;
+const certLabels = { alert: '警報', notice: '注意', normal: '正常' };
 const dateTime = new Intl.DateTimeFormat('zh-TW', {
   timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -13,11 +16,14 @@ const axisTime = new Intl.DateTimeFormat('zh-TW', {
 });
 let snapshot;
 let chartSeries = [];
+let certificateSeries = [];
 
 const formatTime = (time) => dateTime.format(new Date(time));
 const percent = (value) => value == null ? dash : `${value.toFixed(1)}%`;
 const reaction = (result) => result?.ms == null ? dash : `${result.ms} ms`;
 const statusText = (up) => up ? '正常' : '異常';
+const certState = (days) => days < CERT_ALERT ? 'alert' : days < CERT_NORMAL ? 'notice' : 'normal';
+const certReading = (days, state) => `${days} 天 · ${certLabels[state]}`;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -74,16 +80,24 @@ function renderStats(summary) {
     metric.closest('.stat').toggleAttribute('data-active', summary[key] > 0);
 
     const history = histories.get(key);
-    history.push(summary[key]);
+    history.push(summary[key] ?? null);
     if (history.length > 60) history.shift();
     const plot = $(`spark-${key}`);
     plot.replaceChildren();
     const max = Math.max(1, ...history);
+    const min = key === 'certMinDays' ? Math.min(0, ...history) : 0;
     const segments = traces(history, (value, i) => value === null ? null : [
-      117 - (history.length - 1 - i) * 114 / 59, 29 - value / max * 25,
+      117 - (history.length - 1 - i) * 114 / 59, 29 - (value - min) / (max - min) * 25,
     ]);
     drawTrace(plot, segments, 'spark', 'spark-dot');
   }
+  const certTile = $('certMinDays').closest('.stat');
+  const certNote = $('cert-state');
+  const hasCertificate = Number.isFinite(summary.certMinDays);
+  const state = hasCertificate ? certState(summary.certMinDays) : '';
+  certTile.dataset.certState = state;
+  certNote.textContent = certLabels[state] ?? '';
+  certNote.hidden = $('cert-unit').hidden = !hasCertificate;
   $('availability').textContent = percent(summary.avail24h);
   $('updated').dateTime = summary.lastUpdated;
   $('updated').textContent = formatTime(summary.lastUpdated);
@@ -251,11 +265,70 @@ function drawTrend() {
   }
 }
 
+function prepareCertificates(stations) {
+  certificateSeries = stations.filter(({ certDays }) => Number.isFinite(certDays))
+    .sort((a, b) => a.certDays - b.certDays || a.id.localeCompare(b.id));
+  const hasData = certificateSeries.length > 0;
+  $('cert-chart').toggleAttribute('hidden', !hasData);
+  $('cert-empty').hidden = hasData;
+  $('cert-empty').textContent = '目前沒有可繪製的憑證資料';
+  const caption = $('cert-caption');
+  caption.textContent = `無憑證資料：${stations.length - certificateSeries.length} 站`;
+  caption.hidden = false;
+  drawCertificates();
+}
+
+function drawCertificates() {
+  if (!certificateSeries.length) return;
+  const chart = $('cert-chart');
+  const { width } = chart.getBoundingClientRect();
+  const em = Number.parseFloat(getComputedStyle(chart).fontSize);
+  const left = 4.5 * em;
+  const right = width - 8 * em;
+  if (right <= left) return;
+
+  const min = Math.min(0, certificateSeries[0].certDays);
+  const max = Math.max(CERT_NORMAL, certificateSeries.at(-1).certDays);
+  const x = (days) => left + (days - min) / (max - min) * (right - left);
+  const stagger = x(CERT_NORMAL) - x(CERT_ALERT) < 3.25 * em;
+  const top = (stagger ? 3.25 : 2) * em;
+  const rowHeight = 2.25 * em;
+  const height = top + rowHeight * certificateSeries.length;
+  const zero = x(0);
+  chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  chart.setAttribute('height', height);
+  chart.replaceChildren(svg('line', { x1: zero, x2: zero, y1: top, y2: height, class: 'cert-zero' }));
+
+  for (const [index, { id, certDays }] of certificateSeries.entries()) {
+    const y = top + (index + .5) * rowHeight;
+    const end = x(certDays);
+    const state = certState(certDays);
+    const row = svg('g', { 'data-cert-state': state });
+    row.append(
+      svg('text', { x: 0, y, class: 'cert-station' }, id),
+      certDays === 0
+        ? svg('circle', { cx: zero, cy: y, r: 2, class: 'cert-bar' })
+        : svg('rect', { x: Math.min(zero, end), y: y - 5, width: Math.abs(end - zero), height: 10, class: 'cert-bar' }),
+      svg('text', { x: width, y, 'text-anchor': 'end', class: 'cert-reading' }, certReading(certDays, state)),
+    );
+    chart.append(row);
+  }
+
+  for (const [index, days] of [CERT_ALERT, CERT_NORMAL].entries()) {
+    const mark = x(days);
+    const y = (.75 + (stagger ? index * 1.25 : 0)) * em;
+    chart.append(
+      svg('line', { x1: mark, x2: mark, y1: top - 5, y2: height, class: 'cert-threshold' }),
+      svg('text', { x: mark, y, 'text-anchor': 'middle', class: 'cert-tick' }, `${days} 天`),
+    );
+  }
+}
+
 function renderDetails(stations) {
   const table = $('details');
   if (!stations.length) {
     const cell = element('td', '目前沒有站點資料');
-    cell.colSpan = 6;
+    cell.colSpan = 7;
     const row = element('tr');
     row.append(cell);
     table.replaceChildren(row);
@@ -270,6 +343,15 @@ function renderDetails(stations) {
     const state = element('span', statusText(station.up), 'state');
     state.dataset.state = station.up ? 'up' : 'down';
     stateCell.append(state);
+    const certCell = element('td', null, 'numeric');
+    if (Number.isFinite(station.certDays)) {
+      certCell.dataset.certState = certState(station.certDays);
+      certCell.textContent = certReading(station.certDays, certCell.dataset.certState);
+    } else {
+      const missing = element('span', dash);
+      missing.setAttribute('aria-hidden', 'true');
+      certCell.append(missing, element('span', '無資料', 'visually-hidden'));
+    }
     const timeCell = element('td', latest ? null : dash);
     if (latest) {
       const time = element('time', formatTime(latest.t));
@@ -278,7 +360,7 @@ function renderDetails(stations) {
     }
     row.append(name, element('td', [station.group, station.groupName].filter(Boolean).join(' ')),
       stateCell, element('td', latest?.ms ?? dash, 'numeric'),
-      element('td', percent(station.avail24h), 'numeric'), timeCell);
+      element('td', percent(station.avail24h), 'numeric'), certCell, timeCell);
     return row;
   }));
 }
@@ -298,6 +380,7 @@ function render(data) {
   renderStats(data.summary);
   renderTimelines(data.stations);
   prepareTrend(data.stations);
+  prepareCertificates(data.stations);
   renderDetails(data.stations);
 }
 
@@ -325,6 +408,7 @@ async function poll() {
 }
 
 new ResizeObserver(drawTrend).observe($('trend-chart'));
+new ResizeObserver(drawCertificates).observe($('cert-chart'));
 updateClock();
 setInterval(updateClock, 1000);
 void poll();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="查看各站點的檢查紀錄、可用率與回應時間。">
+  <meta name="description" content="查看各站點的檢查紀錄、可用率、回應時間與 TLS 憑證剩餘天數。">
   <meta name="theme-color" content="#060405">
   <title>統合監視盤 STATUS BOARD</title>
   <link rel="icon" href="data:,">
@@ -49,6 +49,12 @@
             <dd><span id="avgMs" class="stat-value">—</span><span class="unit">ms</span></dd>
             <svg id="spark-avgMs" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
           </div>
+          <div class="stat stat-cert">
+            <dt>憑證最短</dt>
+            <dd><span id="certMinDays" class="stat-value">—</span><span id="cert-unit" class="unit" hidden>天</span></dd>
+            <dd id="cert-state" class="stat-cert-state" hidden></dd>
+            <svg id="spark-certMinDays" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
         </dl>
         <div class="snapshot">
           <span>全站 24 小時可用率 <strong id="availability">—</strong></span>
@@ -88,6 +94,21 @@
         </figure>
       </section>
 
+      <section class="panel" aria-labelledby="cert-title">
+        <header class="panel-head">
+          <div>
+            <h2 id="cert-title">憑證到期</h2>
+            <p id="cert-help">依剩餘天數由少到多排列，負值代表已過期。各站數值也可在下方明細表查閱。</p>
+          </div>
+        </header>
+        <figure class="cert-figure">
+          <p id="cert-empty" class="empty">等待監測資料</p>
+          <svg id="cert-chart" role="img" aria-label="各站憑證剩餘天數，標示 14 天與 30 天門檻"
+            aria-describedby="cert-help cert-caption" hidden></svg>
+          <figcaption id="cert-caption" hidden></figcaption>
+        </figure>
+      </section>
+
       <section class="panel" aria-labelledby="table-title">
         <header class="panel-head"><h2 id="table-title">站點明細</h2></header>
         <div class="table-scroll" role="region" aria-labelledby="table-title" tabindex="0">
@@ -99,10 +120,11 @@
                 <th scope="col">狀態</th>
                 <th scope="col" class="numeric">最近 ms</th>
                 <th scope="col" class="numeric">24 小時可用率</th>
+                <th scope="col" class="numeric">憑證剩餘</th>
                 <th scope="col">最後檢查 UTC+8</th>
               </tr>
             </thead>
-            <tbody id="details"><tr><td colspan="6">等待監測資料</td></tr></tbody>
+            <tbody id="details"><tr><td colspan="7">等待監測資料</td></tr></tbody>
           </table>
         </div>
       </section>
