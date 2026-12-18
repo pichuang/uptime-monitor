@@ -1,6 +1,6 @@
 # status-eva
 
-status-eva 是部署在 k3s 的公開監控頁。它每 30 秒向內部 Gatus 讀取檢查結果，只向瀏覽器提供站點代號、狀態、回應時間和可用率。上游失敗時，服務保留記憶體中的最後一份成功快照。
+status-eva 是部署在 k3s 的公開監控頁。它每 30 秒向內部 Gatus 讀取檢查結果和 `/metrics`，提供站點狀態、回應時間、可用率及 TLS 憑證剩餘天數。檢查結果抓取失敗時保留最後一份快照；只有 `/metrics` 抓取失敗時，仍更新站點狀態，憑證天數以缺值呈現。
 
 ```text
 瀏覽器 → Traefik（Gateway API）→ status-eva → Gatus
@@ -12,13 +12,15 @@ status-eva 是部署在 k3s 的公開監控頁。它每 30 秒向內部 Gatus �
 | 層級 | 欄位 | 定義 |
 |---|---|---|
 | 頂層 | `generatedAt`, `summary`, `stations` | `generatedAt` 是快照產生的 ISO 時間。 |
-| `summary` | `total`, `normal`, `abnormal`, `avgMs`, `avail24h`, `lastUpdated` | 最後一次檢查成功才算正常；無結果也算異常。`avgMs` 只看各站最後一筆，略過沒有回應時間的站點，平均後取整數。`lastUpdated` 是最近成功抓取的時間。 |
-| `stations[]` | `group`, `groupName`, `id`, `label`, `up`, `avail24h`, `results` | 群組限 `S-` 加兩位數，站點限 `s` 加兩位數、連字號及一個小寫英文字母或數字。`groupName` 來自固定對照表，未知群組為 `null`。`label` 是站點代號的末字元轉大寫。 |
+| `summary` | `total`, `normal`, `abnormal`, `avgMs`, `avail24h`, `certMinDays`, `certWarn`, `lastUpdated` | 最後一次檢查成功才算正常；無結果也算異常。`avgMs` 只看各站最後一筆，略過沒有回應時間的站點，平均後取整數。`lastUpdated` 是最近成功抓取檢查結果的時間。 |
+| `stations[]` | `group`, `groupName`, `id`, `label`, `up`, `avail24h`, `certDays`, `results` | 群組限 `S-` 加兩位數，站點限 `s` 加兩位數、連字號及一個小寫英文字母或數字。`groupName` 來自固定對照表，未知群組為 `null`。`label` 是站點代號的末字元轉大寫。 |
 | `results[]` | `t`, `ok`, `ms`, `code` | 時間為 ISO 字串；`ok` 是布林值；奈秒轉毫秒後取整數；`code` 僅接受正整數。沒有時間量測或有效代碼時，對應欄位為 `null`。 |
 
 `avail24h` 以抓取時間往前 24 小時內的有效檢查計算，回傳百分比並四捨五入到小數一位。全站可用率以檢查筆數加總，不取各站百分比的平均。沒有樣本時，`avail24h` 或 `avgMs` 為 `null`。API 每站最多回傳最新 100 筆，按時間由舊到新排列；可用率使用裁切前的有效樣本。
 
-代理會逐欄重建快照，不轉送 `hostname`、`url`、`key`、`conditionResults`、`errors`、其他原始欄位或網址。看似主機名的站點識別欄位不會被當作代號。日誌只記啟動、上游錯誤類別或 HTTP 狀態碼。
+`certDays` 將憑證剩餘秒數除以 86,400 後向下取整；負值代表已過期。若同站有多筆有限值，採最小值；沒有有效樣本時為 `null`。`certMinDays` 是有資料站點的最短剩餘天數，全無資料時為 `null`。`certWarn` 是剩餘天數少於 14 天的站點數，不含缺值。
+
+代理會逐欄重建快照，不轉送 `hostname`、`url`、`key`、`conditionResults`、`errors`、其他原始欄位、網址或 metrics 原文。看似主機名的站點識別欄位不會被當作代號。日誌只記啟動、上游錯誤類別或 HTTP 狀態碼。
 
 | 測試檔 | 測試名稱 |
 |---|---|
@@ -41,7 +43,7 @@ node k3s-status/dev/fake-gatus.mjs 9081
 GATUS_URL=http://localhost:9081 PORT=9080 node k3s-status/server.mjs
 ```
 
-啟動時會分別印出 `fake-gatus: listening on port 9081` 與 `status-eva: listening on port 9080`。假 Gatus 啟動時會平移 fixture 的時間戳，讓異常區段落在最近 24 小時內。
+啟動時會分別印出 `fake-gatus: listening on port 9081` 與 `status-eva: listening on port 9080`。假 Gatus 啟動時會平移 fixture 的時間戳，讓異常區段落在最近 24 小時內。`/metrics` 提供 Prometheus 純文字，涵蓋 30 天以上、14–29 天、少於 14 天、已過期與 1 站無資料。
 
 ```sh
 curl -fsS http://localhost:9080/healthz
@@ -49,7 +51,7 @@ curl -fsS http://localhost:9080/api/status.json
 node --test
 ```
 
-`/healthz` 回傳 `200` 和 `ok`；取得快照後，JSON 會有 8 站、240 筆檢查、7 站正常與 1 站異常。還沒有成功快照時，JSON 回 `503` 及 `{"error":"unavailable"}`。開啟 `http://localhost:9080/` 查看監控頁。用 `Tab` 進入時間軸，再用左右方向鍵移動檢查格。
+`/healthz` 回傳 `200` 和 `ok`；取得快照後，JSON 會有 8 站、240 筆檢查、7 站正常與 1 站異常。憑證彙總為 `certMinDays: -1`、`certWarn: 2`，另有 1 站的 `certDays` 為 `null`。還沒有成功快照時，JSON 回 `503` 及 `{"error":"unavailable"}`。開啟 `http://localhost:9080/` 查看監控頁。用 `Tab` 進入時間軸，再用左右方向鍵移動檢查格。
 
 ## 部署到 k3s
 

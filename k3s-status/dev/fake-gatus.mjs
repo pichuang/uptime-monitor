@@ -13,12 +13,25 @@ for (const { results } of fixture) {
   }
 }
 const body = JSON.stringify(fixture);
+const certDays = [-1, 9, 14, 29, 30, 46, 121];
+const metrics = [
+  '# TYPE gatus_results_certificate_expiration_seconds gauge',
+  ...fixture.slice(0, -1).map(({ group, name }, index) => {
+    const seconds = (certDays[index] ?? 60) * 86400;
+    return `gatus_results_certificate_expiration_seconds{group=${JSON.stringify(group)},name=${JSON.stringify(name)},key="fake-certificate-key",url="https://secret.example",type="HTTP"} ${seconds}`;
+  }),
+].join('\n') + '\n';
 
 const server = createServer((req, res) => {
-  if (req.method !== 'GET' || req.url.split('?')[0] !== '/api/v1/endpoints/statuses') {
-    res.writeHead(404).end();
-    return;
+  const path = req.url.split('?')[0];
+  if (req.method === 'GET') {
+    if (path === '/api/v1/endpoints/statuses') {
+      return res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(body);
+    }
+    if (path === '/metrics') {
+      return res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4' }).end(metrics);
+    }
   }
-  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(body);
+  res.writeHead(404).end();
 });
 server.listen(port, 'localhost', () => console.log(`fake-gatus: listening on port ${server.address().port}`));
