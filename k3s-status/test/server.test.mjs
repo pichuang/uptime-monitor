@@ -101,3 +101,14 @@ test('上游 HTTP 錯誤、格式錯誤或逾時時保留快照且只記錯誤�
   }
   assert.deepEqual(errors, ['Gatus: HTTP 502', 'Gatus: TypeError', 'Gatus: TimeoutError']);
 });
+
+test('不合法的上游網址只記錯誤類別', async (t) => {
+  const errors = [];
+  const app = await start(t, {
+    gatusUrl: 'invalid:fake-key-1',
+    logError: (message) => errors.push(message),
+  });
+  assert.equal((await app.get('/healthz')).status, 200);
+  assert.equal((await app.get('/api/status.json')).status, 503);
+  assert.deepEqual(errors, ['Gatus: TypeError']);
+});

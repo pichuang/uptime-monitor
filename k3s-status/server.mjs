@@ -57,7 +57,6 @@ export function createApp({
   timeoutMs = 10_000,
   logError = console.error,
 } = {}) {
-  const statusUrl = new URL(STATUS_PATH, gatusUrl);
   let snapshot;
   let inFlight;
   let timer;
@@ -65,7 +64,7 @@ export function createApp({
   async function poll() {
     const signal = AbortSignal.timeout(timeoutMs);
     try {
-      const response = await fetchImpl(statusUrl, { signal, redirect: 'error' });
+      const response = await fetchImpl(new URL(STATUS_PATH, gatusUrl), { signal, redirect: 'error' });
       if (!response.ok) {
         await response.body?.cancel();
         logError(`Gatus: HTTP ${response.status}`);
