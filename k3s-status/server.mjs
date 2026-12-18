@@ -3,6 +3,7 @@ import { realpathSync } from 'node:fs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseCertificateMetrics } from './lib/metrics.mjs';
 import { sanitizeStatuses } from './lib/sanitize.mjs';
 
 const PUBLIC_DIR = fileURLToPath(new URL('./public', import.meta.url));
@@ -62,22 +63,34 @@ export function createApp({
   let inFlight;
   let timer;
 
-  async function poll() {
+  async function fetchGatus(path, read, source = 'Gatus') {
     const signal = AbortSignal.timeout(timeoutMs);
     try {
-      const response = await fetchImpl(new URL(STATUS_PATH, gatusUrl), { signal, redirect: 'error' });
+      const response = await fetchImpl(new URL(path, gatusUrl), { signal, redirect: 'error' });
       if (!response.ok) {
         await response.body?.cancel();
-        logError(`Gatus: HTTP ${response.status}`);
+        logError(`${source}: HTTP ${response.status}`);
         return;
       }
-      snapshot = JSON.stringify(sanitizeStatuses(await response.json(), now()));
+      return await read(response);
     } catch (error) {
       const category = signal.aborted ? 'TimeoutError'
         : error instanceof SyntaxError ? 'SyntaxError'
         : error instanceof TypeError ? 'TypeError' : 'Error';
-      logError(`Gatus: ${category}`);
+      logError(`${source}: ${category}`);
     }
+  }
+
+  async function poll() {
+    const metrics = fetchGatus('/metrics', async (response) =>
+      parseCertificateMetrics(await response.text()), 'Gatus metrics');
+    const statuses = fetchGatus(STATUS_PATH, async (response) => {
+      const payload = await response.json();
+      const certificates = await metrics;
+      return JSON.stringify(sanitizeStatuses(payload, now(), certificates));
+    });
+    const [next] = await Promise.all([statuses, metrics]);
+    if (next !== undefined) snapshot = next;
   }
 
   function refresh() {

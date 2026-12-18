@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import test from 'node:test';
 import { createApp } from '../server.mjs';
@@ -27,9 +28,14 @@ test('啟動即抓取，健康檢查及有無快照的 JSON 都帶安全標頭',
   const upstream = new Promise((resolve) => { complete = resolve; });
   const app = await start(t, {
     gatusUrl: 'http://gatus.example.invalid',
-    fetchImpl: (url, { signal }) => {
-      assert.equal(url.href, 'http://gatus.example.invalid/api/v1/endpoints/statuses?page=1&pageSize=100');
+    fetchImpl: (url, { signal, redirect }) => {
       assert.ok(signal instanceof AbortSignal);
+      assert.equal(redirect, 'error');
+      if (url.pathname === '/metrics') {
+        assert.equal(url.href, 'http://gatus.example.invalid/metrics');
+        return new Response('');
+      }
+      assert.equal(url.href, 'http://gatus.example.invalid/api/v1/endpoints/statuses?page=1&pageSize=100');
       return upstream;
     },
   });
@@ -81,7 +87,8 @@ test('上游 HTTP 錯誤、格式錯誤或逾時時保留快照且只記錯誤�
     timeoutMs: 30,
     now: () => new Date('2026-01-02T00:00:00Z'),
     logError: (message) => errors.push(message),
-    fetchImpl: async (_url, { signal }) => {
+    fetchImpl: async (url, { signal }) => {
+      if (url.pathname === '/metrics') return new Response('');
       if (mode === 'http') return new Response('https://probe.example.invalid', { status: 502 });
       if (mode === 'invalid') return Response.json({ url: 'https://probe.example.invalid' });
       if (mode === 'timeout') {
@@ -102,6 +109,54 @@ test('上游 HTTP 錯誤、格式錯誤或逾時時保留快照且只記錯誤�
   assert.deepEqual(errors, ['Gatus: HTTP 502', 'Gatus: TypeError', 'Gatus: TimeoutError']);
 });
 
+test('憑證資料只公開天數；metrics 失敗時仍更新狀態且清除舊憑證天數', async (t) => {
+  const metrics = await readFile(new URL('./fixtures/gatus-metrics.prom', import.meta.url), 'utf8');
+  const errors = [];
+  let mode = 'ok';
+  const app = await start(t, {
+    timeoutMs: 30,
+    logError: (message) => errors.push(message),
+    fetchImpl: async (url, { signal, redirect }) => {
+      assert.equal(redirect, 'error');
+      if (url.pathname !== '/metrics') {
+        return Response.json([{
+          group: 'S-04', name: 's04-b',
+          results: [{ success: mode === 'ok', timestamp: '2026-01-02T00:00:00Z' }],
+        }]);
+      }
+      if (mode === 'http') return new Response(metrics, { status: 503 });
+      if (mode === 'timeout') {
+        await new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+      }
+      return new Response(metrics);
+    },
+  });
+  await app.refresh();
+  const response = await app.get('/api/status.json');
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  for (const forbidden of ['https://secret.example', 'secret.example', 'private-sample-key',
+    'gatus_results_certificate_expiration_seconds', metrics]) {
+    assert.ok(!body.includes(forbidden));
+  }
+  const first = JSON.parse(body);
+  assert.equal(first.stations[0].certDays, 121);
+  assert.equal(first.summary.certMinDays, 121);
+  assert.equal(first.summary.normal, 1);
+
+  for (mode of ['http', 'timeout']) {
+    await app.refresh();
+    const fallback = await app.get('/api/status.json');
+    assert.equal(fallback.status, 200);
+    const { summary, stations } = await fallback.json();
+    assert.equal(summary.abnormal, 1);
+    assert.equal(summary.certMinDays, null);
+    assert.equal(summary.certWarn, 0);
+    assert.equal(stations[0].certDays, null);
+  }
+  assert.deepEqual(errors, ['Gatus metrics: HTTP 503', 'Gatus metrics: TimeoutError']);
+});
+
 test('不合法的上游網址只記錯誤類別', async (t) => {
   const errors = [];
   const app = await start(t, {
@@ -110,5 +165,5 @@ test('不合法的上游網址只記錯誤類別', async (t) => {
   });
   assert.equal((await app.get('/healthz')).status, 200);
   assert.equal((await app.get('/api/status.json')).status, 503);
-  assert.deepEqual(errors, ['Gatus: TypeError']);
+  assert.deepEqual(errors, ['Gatus metrics: TypeError', 'Gatus: TypeError']);
 });

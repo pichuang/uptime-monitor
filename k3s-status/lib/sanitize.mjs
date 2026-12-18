@@ -6,6 +6,7 @@ const GROUP_NAMES = new Map([
 ]);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DAY_SECONDS = DAY_MS / 1000;
 const ISO_TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.(\d{1,9}))?(?:Z|[+-]\d\d:\d\d)$/;
 
 function parseResult(result) {
@@ -32,7 +33,7 @@ function availability(ok, count) {
   return count ? Math.round(ok * 1000 / count) / 10 : null;
 }
 
-export function sanitizeStatuses(payload, now = new Date()) {
+export function sanitizeStatuses(payload, now = new Date(), certificates) {
   if (!Array.isArray(payload)) throw new TypeError('Expected an array of statuses');
 
   const generatedAt = now.toISOString();
@@ -44,6 +45,8 @@ export function sanitizeStatuses(payload, now = new Date()) {
   let latestMsCount = 0;
   let recentChecks = 0;
   let recentSuccesses = 0;
+  let certMinDays = null;
+  let certWarn = 0;
 
   for (const entry of payload) {
     const { group, name: id, results } = entry ?? {};
@@ -66,6 +69,13 @@ export function sanitizeStatuses(payload, now = new Date()) {
     recentChecks += recent.length;
     recentSuccesses += successes;
 
+    const seconds = certificates?.get(group)?.get(id);
+    const certDays = Number.isFinite(seconds) ? Math.floor(seconds / DAY_SECONDS) : null;
+    if (certDays !== null) {
+      certMinDays = Math.min(certMinDays ?? Infinity, certDays);
+      if (certDays < 14) certWarn++;
+    }
+
     stations.push({
       group,
       groupName: GROUP_NAMES.get(group) ?? null,
@@ -73,6 +83,7 @@ export function sanitizeStatuses(payload, now = new Date()) {
       label: id.at(-1).toUpperCase(),
       up,
       avail24h: availability(successes, recent.length),
+      certDays,
       results: checks.slice(-100).map(({ value }) => value),
     });
   }
@@ -87,6 +98,8 @@ export function sanitizeStatuses(payload, now = new Date()) {
       abnormal: stations.length - normal,
       avgMs: latestMsCount ? Math.round(latestMsTotal / latestMsCount) : null,
       avail24h: availability(recentSuccesses, recentChecks),
+      certMinDays,
+      certWarn,
       lastUpdated: generatedAt,
     },
     stations,

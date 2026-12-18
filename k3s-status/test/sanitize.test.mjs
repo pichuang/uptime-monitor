@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { parseCertificateMetrics } from '../lib/metrics.mjs';
 import { sanitizeStatuses } from '../lib/sanitize.mjs';
 
 const now = new Date('2026-01-02T00:00:00.000Z');
+const metrics = await readFile(new URL('./fixtures/gatus-metrics.prom', import.meta.url), 'utf8');
 const check = (timestamp, success, duration, status) => ({ timestamp, success, duration, status });
 const station = (group, name, results) => ({ group, name, results });
 
@@ -24,7 +27,7 @@ test('只輸出遞迴白名單，略過可能識別站點的代號與不合法�
   const key = 'fake-key-1';
   const result = sanitizeStatuses([
     {
-      group: 'S-01', name: 's01-a', key, url,
+      group: 'S-04', name: 's04-b', key, url,
       results: [{
         ...check(now.toISOString(), true, 10e6, 200),
         hostname, url, errors: [`no response from ${url}`],
@@ -36,21 +39,48 @@ test('只輸出遞迴白名單，略過可能識別站點的代號與不合法�
     station(hostname, 's01-b', []),
     station('S-01', 's01-c', null),
     null,
-  ], now);
+  ], now, parseCertificateMetrics(metrics));
 
   const json = JSON.stringify(result);
-  for (const forbidden of [hostname, url, key, 'no response', 'conditionResults', 'hostname', 'errors', '"key"', '"url"']) {
+  for (const forbidden of [hostname, url, key, 'no response', 'conditionResults', 'hostname', 'errors', '"key"', '"url"',
+    'https://secret.example', 'secret.example', 'private-sample-key', 'gatus_results_certificate_expiration_seconds', metrics]) {
     assert.ok(!json.includes(forbidden));
   }
   keysMatch(result, {
     generatedAt: null,
-    summary: { total: null, normal: null, abnormal: null, avgMs: null, avail24h: null, lastUpdated: null },
+    summary: {
+      total: null, normal: null, abnormal: null, avgMs: null, avail24h: null,
+      certMinDays: null, certWarn: null, lastUpdated: null,
+    },
     stations: [{
-      group: null, groupName: null, id: null, label: null, up: null, avail24h: null,
+      group: null, groupName: null, id: null, label: null, up: null, avail24h: null, certDays: null,
       results: [{ t: null, ok: null, ms: null, code: null }],
     }],
   });
   assert.equal(result.stations.length, 1);
+  assert.equal(result.stations[0].certDays, 121);
+});
+
+test('只解析有限的憑證秒數，支援科學記號、跳脫標籤及每站最小值', () => {
+  const certificates = parseCertificateMetrics(metrics);
+  assert.deepEqual(certificates, new Map([
+    ['S-04', new Map([['s04-b', 1.0526159075631304e+07], ['s04-c', -1], ['s04-e', 1209600]])],
+    ['S-03', new Map([['s04-c', 0]])],
+  ]));
+});
+
+test('憑證天數向下取整，缺值不納入彙總，恰好 14 天不列為警報', () => {
+  const certificates = parseCertificateMetrics(metrics);
+  const { summary, stations } = sanitizeStatuses(
+    ['b', 'c', 'd', 'e', 'f'].map((suffix) => station('S-04', `s04-${suffix}`, [])), now, certificates,
+  );
+  assert.deepEqual(stations.map(({ certDays }) => certDays), [121, -1, null, 14, null]);
+  assert.equal(summary.certMinDays, -1);
+  assert.equal(summary.certWarn, 1);
+
+  const partial = sanitizeStatuses([station('S-04', 's04-b', []), station('S-04', 's04-f', [])], now, certificates);
+  assert.equal(partial.summary.certMinDays, 121);
+  assert.equal(partial.summary.certWarn, 0);
 });
 
 test('依時間整理結果，限制輸出筆數並計算站點與全站 24 小時指標', () => {
@@ -72,12 +102,14 @@ test('依時間整理結果，限制輸出筆數並計算站點與全站 24 小�
 
   assert.equal(generatedAt, now.toISOString());
   assert.deepEqual(summary, {
-    total: 3, normal: 1, abnormal: 2, avgMs: 31, avail24h: 97.2, lastUpdated: generatedAt,
+    total: 3, normal: 1, abnormal: 2, avgMs: 31, avail24h: 97.2,
+    certMinDays: null, certWarn: 0, lastUpdated: generatedAt,
   });
   assert.deepEqual(stations.map(({ id }) => id), ['s01-a', 's01-b', 's99-a']);
   const [a, b, empty] = stations;
   assert.deepEqual({ ...a, results: undefined }, {
-    group: 'S-01', groupName: '飛機', id: 's01-a', label: 'A', up: true, avail24h: 98, results: undefined,
+    group: 'S-01', groupName: '飛機', id: 's01-a', label: 'A', up: true, avail24h: 98,
+    certDays: null, results: undefined,
   });
   assert.equal(a.results.length, 100);
   assert.equal(a.results[0].t, checks[2].timestamp);
@@ -88,7 +120,8 @@ test('依時間整理結果，限制輸出筆數並計算站點與全站 24 小�
     [true, 5, 200], [true, null, null], [true, null, null], [true, 0, 204], [false, 40, null],
   ]);
   assert.deepEqual(empty, {
-    group: 'S-99', groupName: null, id: 's99-a', label: 'A', up: false, avail24h: null, results: [],
+    group: 'S-99', groupName: null, id: 's99-a', label: 'A', up: false, avail24h: null,
+    certDays: null, results: [],
   });
   assert.equal(sanitizeStatuses([], now).summary.avgMs, null);
   assert.equal(sanitizeStatuses([], now).summary.avail24h, null);

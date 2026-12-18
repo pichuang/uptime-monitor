@@ -1,0 +1,12 @@
+# TYPE gatus_results_certificate_expiration_seconds gauge
+gatus_results_certificate_expiration_seconds{group="S-04",key="private-sample-key",name="s04-b",url="https://secret.example",type="HTTP"} 1.0526159075631304e+07
+gatus_results_certificate_expiration_seconds{name="s04-c",description="literal \"group\", quote and }",group="S-04"} -1
+gatus_results_certificate_expiration_seconds{name="s04-c",group="S-04"} 172800
+gatus_results_certificate_expiration_seconds{group="S-04",name="s04-d"} NaN
+gatus_results_certificate_expiration_seconds{group="S-04",name="s04-d"} +Inf
+gatus_results_certificate_expiration_seconds{group="S-04",name="s04-d"} -Inf
+gatus_results_certificate_expiration_seconds{group="S-04",name="s04-d"} 1e999
+gatus_results_certificate_expiration_seconds{group="S-04",name="s04-e"} 1209600 1767312000000
+gatus_results_certificate_expiration_seconds{group="S-03",name="s04-c"} 0
+gatus_results_certificate_expiration_seconds{group="S-04",name="s04-h",broken} 3600
+gatus_results_connected{group="S-04",name="s04-i"} 1
