@@ -1,0 +1,5105 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-02T14:36:49.119Z",
+  "intervalMinutes": 5,
+  "run": {
+    "id": "53311554822",
+    "durationMs": 23153
+  },
+  "groups": [
+    {
+      "code": "S-01",
+      "status": "up",
+      "probes": [
+        {
+          "id": "s01-a",
+          "label": "A",
+          "status": "up",
+          "responseMs": 431,
+          "error": null,
+          "certDays": 87,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s01-b",
+          "label": "B",
+          "status": "up",
+          "responseMs": 379,
+          "error": null,
+          "certDays": 87,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s01-c",
+          "label": "C",
+          "status": "up",
+          "responseMs": 332,
+          "error": null,
+          "certDays": 87,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "S-02",
+      "status": "up",
+      "probes": [
+        {
+          "id": "s02-a",
+          "label": "A",
+          "status": "up",
+          "responseMs": 821,
+          "error": null,
+          "certDays": 55,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s02-b",
+          "label": "B",
+          "status": "up",
+          "responseMs": 870,
+          "error": null,
+          "certDays": 55,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s02-c",
+          "label": "C",
+          "responseMs": null,
+          "certDays": null,
+          "status": "unknown",
+          "error": "stale",
+          "lastCheckedAt": "2027-01-02T10:51:44Z",
+          "upSince": "2026-12-11T05:13:50.415Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "S-03",
+      "status": "up",
+      "probes": [
+        {
+          "id": "s03-a",
+          "label": "A",
+          "status": "up",
+          "responseMs": 440,
+          "error": null,
+          "certDays": 55,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "S-04",
+      "status": "up",
+      "probes": [
+        {
+          "id": "s04-a",
+          "label": "A",
+          "status": "up",
+          "responseMs": 881,
+          "error": null,
+          "certDays": 38,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:31:05.872Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 100,
+            "90d": 100
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 6,
+              "up": 6,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "S-05",
+      "status": "down",
+      "probes": [
+        {
+          "id": "s05-a",
+          "label": "A",
+          "status": "up",
+          "responseMs": 2263,
+          "error": null,
+          "certDays": 106,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-b",
+          "label": "B",
+          "status": "up",
+          "responseMs": 2758,
+          "error": null,
+          "certDays": 169,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-c",
+          "label": "C",
+          "status": "up",
+          "responseMs": 4391,
+          "error": null,
+          "certDays": 168,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-d",
+          "label": "D",
+          "status": "up",
+          "responseMs": 4646,
+          "error": null,
+          "certDays": 29,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 93.9,
+            "90d": 93.9
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 1,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-e",
+          "label": "E",
+          "status": "up",
+          "responseMs": 5314,
+          "error": null,
+          "certDays": 152,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-f",
+          "label": "F",
+          "status": "up",
+          "responseMs": 5474,
+          "error": null,
+          "certDays": 106,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-g",
+          "label": "G",
+          "status": "up",
+          "responseMs": 7103,
+          "error": null,
+          "certDays": 166,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-h",
+          "label": "H",
+          "status": "down",
+          "responseMs": null,
+          "error": "timeout",
+          "certDays": 166,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": null,
+          "downSince": "2027-01-02T14:36:49.119Z",
+          "availability": {
+            "24h": 62.5,
+            "7d": 55.56,
+            "30d": 74.39,
+            "90d": 74.39
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 0,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 0,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 1,
+              "degraded": 3,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 0,
+              "degraded": 2,
+              "down": 2
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 1,
+              "degraded": 4,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 1,
+              "degraded": 2,
+              "down": 2
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 1,
+              "degraded": 3,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 1,
+              "degraded": 2,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 1,
+              "degraded": 0,
+              "down": 4
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 1,
+              "degraded": 3,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 0,
+              "degraded": 0,
+              "down": 3
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 0,
+              "degraded": 3,
+              "down": 1
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 1,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 0,
+              "degraded": 3,
+              "down": 1
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 0,
+              "degraded": 2,
+              "down": 2
+            }
+          ]
+        },
+        {
+          "id": "s05-i",
+          "label": "I",
+          "status": "degraded",
+          "responseMs": 8644,
+          "error": null,
+          "certDays": 24,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 93.9,
+            "90d": 93.9
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 1,
+              "degraded": 2,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 2,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-j",
+          "label": "J",
+          "status": "degraded",
+          "responseMs": 8466,
+          "error": null,
+          "certDays": 24,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-27T07:44:12.926Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 96.3,
+            "30d": 91.46,
+            "90d": 91.46
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 0,
+              "degraded": 2,
+              "down": 2
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-k",
+          "label": "K",
+          "status": "degraded",
+          "responseMs": 9028,
+          "error": null,
+          "certDays": 106,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 93.9,
+            "90d": 93.9
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-l",
+          "label": "L",
+          "status": "degraded",
+          "responseMs": 9371,
+          "error": null,
+          "certDays": 175,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 0,
+              "degraded": 3,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-m",
+          "label": "M",
+          "status": "degraded",
+          "responseMs": 9667,
+          "error": null,
+          "certDays": 153,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-n",
+          "label": "N",
+          "status": "degraded",
+          "responseMs": 9504,
+          "error": null,
+          "certDays": 116,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-o",
+          "label": "O",
+          "status": "up",
+          "responseMs": 633,
+          "error": null,
+          "certDays": 145,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-11T04:51:22.657Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 98.78,
+            "90d": 98.78
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-p",
+          "label": "P",
+          "status": "up",
+          "responseMs": 634,
+          "error": null,
+          "certDays": 148,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 93.9,
+            "90d": 93.9
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-q",
+          "label": "Q",
+          "status": "up",
+          "responseMs": 698,
+          "error": null,
+          "certDays": null,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 93.9,
+            "90d": 93.9
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 0,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-r",
+          "label": "R",
+          "status": "up",
+          "responseMs": 3004,
+          "error": null,
+          "certDays": null,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 2,
+              "degraded": 2,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 2,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 1,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-s",
+          "label": "S",
+          "status": "up",
+          "responseMs": 15,
+          "error": null,
+          "certDays": null,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 2,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 3,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 3,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 4,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            }
+          ]
+        },
+        {
+          "id": "s05-t",
+          "label": "T",
+          "status": "up",
+          "responseMs": 808,
+          "error": null,
+          "certDays": null,
+          "lastCheckedAt": "2027-01-02T14:36:49.119Z",
+          "upSince": "2026-12-25T00:42:36.814Z",
+          "downSince": null,
+          "availability": {
+            "24h": 100,
+            "7d": 100,
+            "30d": 95.12,
+            "90d": 95.12
+          },
+          "daily": [
+            {
+              "date": "2026-12-11",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-12",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-13",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-14",
+              "checks": 2,
+              "up": 0,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-15",
+              "checks": 1,
+              "up": 1,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-16",
+              "checks": 2,
+              "up": 1,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-17",
+              "checks": 4,
+              "up": 1,
+              "degraded": 3,
+              "down": 0
+            },
+            {
+              "date": "2026-12-18",
+              "checks": 5,
+              "up": 4,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-19",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-20",
+              "checks": 5,
+              "up": 5,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2026-12-21",
+              "checks": 5,
+              "up": 4,
+              "degraded": 0,
+              "down": 1
+            },
+            {
+              "date": "2026-12-22",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-23",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-24",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-25",
+              "checks": 4,
+              "up": 2,
+              "degraded": 1,
+              "down": 1
+            },
+            {
+              "date": "2026-12-26",
+              "checks": 4,
+              "up": 1,
+              "degraded": 3,
+              "down": 0
+            },
+            {
+              "date": "2026-12-27",
+              "checks": 5,
+              "up": 3,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-28",
+              "checks": 4,
+              "up": 3,
+              "degraded": 1,
+              "down": 0
+            },
+            {
+              "date": "2026-12-29",
+              "checks": 3,
+              "up": 1,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-30",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2026-12-31",
+              "checks": 3,
+              "up": 3,
+              "degraded": 0,
+              "down": 0
+            },
+            {
+              "date": "2027-01-01",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            },
+            {
+              "date": "2027-01-02",
+              "checks": 4,
+              "up": 2,
+              "degraded": 2,
+              "down": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2027-01-02T14:36:49.119Z",
+      "endedAt": null
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2027-01-02T00:37:57.862Z",
+      "endedAt": "2027-01-02T07:12:06.358Z"
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2026-12-31T22:45:41.533Z",
+      "endedAt": "2027-01-01T03:20:14.902Z"
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2026-12-31T01:58:13.979Z",
+      "endedAt": "2026-12-31T09:15:09.020Z"
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2026-12-30T00:50:03.178Z",
+      "endedAt": "2026-12-30T07:28:29.561Z"
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2026-12-28T21:09:18.702Z",
+      "endedAt": "2026-12-29T19:15:30.595Z"
+    },
+    {
+      "probeId": "s05-j",
+      "status": "down",
+      "startedAt": "2026-12-27T01:30:12.381Z",
+      "endedAt": "2026-12-27T07:44:12.926Z"
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2026-12-26T18:18:43.477Z",
+      "endedAt": "2026-12-27T14:51:21.486Z"
+    },
+    {
+      "probeId": "s05-t",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-s",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-r",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-q",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-p",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-n",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-m",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-l",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-k",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-j",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-i",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    },
+    {
+      "probeId": "s05-h",
+      "status": "down",
+      "startedAt": "2026-12-24T20:33:22.387Z",
+      "endedAt": "2026-12-25T00:42:36.814Z"
+    }
+  ]
+}
